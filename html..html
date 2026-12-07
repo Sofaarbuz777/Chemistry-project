@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <meta name="description" content="Интерактивная таблица Менделеева. Свойства, строение атома, история открытия и применение 118 химических элементов.">
+  <title>Периодика · Таблица Менделеева</title>
+  <style>
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #f2f2f8;
+  background: #10131c;
+  font-synthesis: none;
+  --muted: #a8adc1;
+  --line: #2b3041;
+  --accent: #a9a7ff;
+  --ink: #151629;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 80% -10%, #272548, transparent 57%), #10131c;
+}
+button, input { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid #d0ccff;
+  outline-offset: 3px;
+}
+[hidden] { display: none !important; }
+.wrap { width: min(1360px, calc(100% - 72px)); margin-inline: auto; }
+.site-header { border-bottom: 1px solid #ffffff15; background: #10131c7a; }
+.header-inner { min-height: 64px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 11px; font-size: 1.22rem; font-weight: 700; text-decoration: none; letter-spacing: -.035em; }
+.brand-mark { display: grid; grid-template-columns: repeat(2, 6px); grid-auto-rows: 6px; gap: 3px; padding: 7px; border: 1px solid #a6a2fc60; border-radius: 8px; background: #a6a2fc12; }
+.brand-mark i { background: #b9b6ff; border-radius: 1px; }
+.brand-mark i:nth-child(2) { opacity: .35; }
+.brand-mark i:nth-child(3) { opacity: .63; }
+.header-actions { display: flex; gap: 8px; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 13px; min-height: 37px; border: 1px solid transparent; border-radius: 7px; font-size: .875rem; font-weight: 650; white-space: nowrap; }
+.button.quiet { background: #ffffff09; border-color: #ffffff1b; color: #e7e6f2; }
+.button.quiet:hover { background: #ffffff15; }
+.button.primary { background: #b2afff; color: var(--ink); }
+.button.primary:hover { background: #d1cfff; }
+.icon-expand { width: 14px; height: 14px; background: repeating-linear-gradient(currentColor 0 0) left top / 5px 1.5px, repeating-linear-gradient(currentColor 0 0) left top / 1.5px 5px, repeating-linear-gradient(currentColor 0 0) right top / 5px 1.5px, repeating-linear-gradient(currentColor 0 0) right top / 1.5px 5px, repeating-linear-gradient(currentColor 0 0) left bottom / 5px 1.5px, repeating-linear-gradient(currentColor 0 0) left bottom / 1.5px 5px, repeating-linear-gradient(currentColor 0 0) right bottom / 5px 1.5px, repeating-linear-gradient(currentColor 0 0) right bottom / 1.5px 5px; background-repeat: no-repeat; }
+.icon-book { width: 13px; height: 13px; border: 1px solid currentColor; border-left-width: 3px; border-radius: 2px; opacity: .85; }
+.intro { display: flex; align-items: end; justify-content: space-between; gap: 30px; padding: 29px 0 28px; }
+.eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 7px; color: #b9b7fb; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .155em; }
+.eyebrow span { width: 14px; height: 1px; background: #b9b7fb; }
+h1 { margin: 0; font-size: clamp(2.15rem, 4.6vw, 4.15rem); line-height: 1.05; font-weight: 730; letter-spacing: -.065em; }
+.intro-text { margin: 10px 0 0; color: var(--muted); font-size: clamp(.98rem, 1.36vw, 1.12rem); }
+.intro-index { display: flex; align-items: center; gap: 13px; padding-left: 21px; border-left: 1px solid #a9a7ff40; color: #dfdef1; flex-shrink: 0; line-height: 1.25; font-weight: 600; }
+.intro-index strong { color: #c1bfff; font-size: clamp(2.4rem, 4.1vw, 3.8rem); font-weight: 400; letter-spacing: -.095em; line-height: 1; font-variant-numeric: tabular-nums; }
+.intro-index small { display: block; margin-top: 4px; color: var(--muted); font-size: .8rem; font-weight: 400; }
+.table-frame { border: 1px solid var(--line); border-radius: 13px; background: #151925; box-shadow: 0 14px 44px #080a123e; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+.search { display: flex; align-items: center; gap: 11px; width: min(345px, 100%); min-height: 38px; padding: 0 9px 0 12px; border: 1px solid #383e53; border-radius: 7px; background: #10131e; color: #b4bbd2; }
+.search:focus-within { border-color: #adabff; }
+.search input { min-width: 0; width: 100%; min-height: 36px; padding: 0; background: transparent; border: 0; color: #f5f4ff; outline: none; font-size: .92rem; }
+.search input:focus-visible { outline: none; }
+.search input::placeholder { color: #a0a6bd; }
+.icon-search { width: 13px; height: 13px; flex: 0 0 13px; border: 1.6px solid currentColor; border-radius: 50%; position: relative; }
+.icon-search::after { content: ""; position: absolute; width: 6px; height: 1.5px; background: currentColor; transform: rotate(45deg); transform-origin: left; right: -5px; bottom: 0; }
+.search-key, kbd { display: inline-flex; justify-content: center; align-items: center; width: 21px; height: 21px; border: 1px solid #3a4054; border-radius: 4px; background: #ffffff05; color: #adb4cd; font: .78rem ui-monospace, Consolas, monospace; }
+.toolbar-results { display: flex; align-items: center; gap: 11px; color: #b8bed1; font-size: .875rem; text-align: right; }
+.toolbar-results p { margin: 0; }
+.text-button { border: 0; background: transparent; padding: 3px 0; color: #c6c3ff; font-size: .875rem; font-weight: 600; text-align: left; }
+.text-button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mobile-hint { display: none; color: var(--muted); font-size: .82rem; margin: 10px 12px 0; }
+.table-scroll { overflow-x: auto; padding: 7px 15px 13px; scrollbar-color: #54566d #171a28; border-radius: 5px; scroll-padding-inline: 18px; }
+.periodic-grid {
+  display: grid;
+  grid-template-columns: 24px repeat(18, minmax(0, 1fr));
+  grid-template-rows: 19px repeat(7, var(--tile-height)) 4px repeat(2, var(--tile-height));
+  gap: 4px;
+  min-width: 1140px;
+  --tile-height: clamp(52px, 6.35vh, 68px);
+}
+.axis { display: grid; place-items: center; color: #a4acc2; font-size: .72rem; font-variant-numeric: tabular-nums; }
+.tile, .tile-demo, .series-mark {
+  background: var(--tile-bg);
+  border: 1px solid var(--tile-border);
+  color: var(--tile-accent);
+  border-radius: 5px;
+}
+.alkali { --tile-bg: #332139; --tile-border: #71426f; --tile-accent: #ff9fd3; }
+.alkaline { --tile-bg: #392922; --tile-border: #794d39; --tile-accent: #ffb592; }
+.transition { --tile-bg: #1e2c49; --tile-border: #35517f; --tile-accent: #a6c7ff; }
+.post { --tile-bg: #15373f; --tile-border: #2d6570; --tile-accent: #8ce5ed; }
+.metalloid { --tile-bg: #263724; --tile-border: #506c3e; --tile-accent: #c6e899; }
+.nonmetal { --tile-bg: #173b35; --tile-border: #33735f; --tile-accent: #8cf0c8; }
+.halogen { --tile-bg: #3a321d; --tile-border: #7b6937; --tile-accent: #f4d879; }
+.noble { --tile-bg: #2c2546; --tile-border: #5a4a87; --tile-accent: #d0bdff; }
+.lanthanide { --tile-bg: #2f2d4b; --tile-border: #575383; --tile-accent: #c0c5ff; }
+.actinide { --tile-bg: #3c2935; --tile-border: #724454; --tile-accent: #f8a7ae; }
+.tile {
+  padding: 2px 5px 3px;
+  min-width: 0;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-content: center;
+  transition: border-color 120ms, background 120ms, opacity 120ms;
+}
+.tile .z { font-size: .67rem; line-height: 1.06; color: #dce1ed; font-weight: 550; }
+.tile .symbol { align-self: center; font-size: clamp(1.16rem, 1.8vw, 1.63rem); line-height: .97; letter-spacing: -.05em; font-weight: 700; }
+.tile .caption { display: grid; align-self: end; line-height: 1.04; font-size: .64rem; color: #f0f1f9; white-space: nowrap; }
+.tile .name { overflow: hidden; text-overflow: ellipsis; }
+.tile.long-name .name { font-size: .59rem; letter-spacing: -.015em; }
+.tile .mass { color: #bdc4d9; }
+.tile:hover, .tile:focus-visible { background: color-mix(in srgb, var(--tile-bg), var(--tile-accent) 17%); border-color: var(--tile-accent); z-index: 1; }
+.tile.matched { border-color: var(--tile-accent); }
+.tile.dimmed { opacity: .25; }
+.tile.dimmed:hover, .tile.dimmed:focus-visible { opacity: 1; }
+.series-mark { font-size: .72rem; font-weight: 700; border-style: dashed; display: grid; place-items: center; padding: 0; }
+.series-mark:hover { border-color: var(--tile-accent); }
+.series-label { display: flex; align-items: center; justify-content: end; gap: 7px; margin-right: 6px; color: var(--tile-accent); font-size: .82rem; font-weight: 650; }
+.series-label i { width: 17px; height: 1px; background: var(--tile-border); }
+.legend { grid-column: 4 / span 6; grid-row: 2 / span 3; align-self: center; padding: 0 4px 0 14px; }
+.legend h2 { color: #eff0fa; margin: 0 0 8px; font-size: .86rem; font-weight: 700; letter-spacing: .025em; }
+.legend-items { display: grid; grid-auto-flow: column; grid-template-columns: 1.15fr 1fr; grid-template-rows: repeat(5, auto); gap: 3px 6px; }
+.legend-item { display: flex; align-items: center; gap: 6px; min-width: 0; width: max-content; max-width: 100%; padding: 2px 4px; margin-left: -4px; background: transparent; border: 1px solid transparent; border-radius: 4px; color: #c8cce0; text-align: left; line-height: 1.2; font-size: .76rem; }
+.legend-item i { border-radius: 2px; background: var(--tile-accent); width: 8px; height: 8px; flex: 0 0 8px; }
+.legend-item:hover, .legend-item[aria-pressed="true"] { background: var(--tile-bg); border-color: var(--tile-border); color: #fff; }
+.tile-key { grid-column: 10 / span 4; grid-row: 2 / span 3; align-self: center; display: flex; align-items: center; justify-content: center; gap: 9px; border-left: 1px solid var(--line); padding: 8px 0 8px 10px; }
+.tile-demo { min-width: 61px; padding: 5px 6px; display: grid; grid-template-rows: 15px 27px 15px 15px; }
+.tile-demo span, .tile-demo small { align-self: center; font-size: .68rem; color: #e0e7ed; }
+.tile-demo strong { line-height: 1; font-size: 1.55rem; }
+.key-labels { display: grid; grid-template-rows: 15px 27px 15px 15px; color: #aeb6cc; font-size: .72rem; }
+.key-labels span { white-space: nowrap; align-self: center; display: flex; align-items: center; gap: 6px; }
+.key-labels span::before { content: ""; width: 11px; height: 1px; background: #535d75; }
+.table-foot { border-top: 1px solid var(--line); padding: 9px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #a8afc5; font-size: .83rem; }
+.table-foot p { margin: 0; }
+.notation { color: #c4c1ff; font-family: ui-monospace, Consolas, monospace; margin-right: 4px; }
+.keyboard-help { display: flex; align-items: center; gap: 4px; }
+.keyboard-help kbd { width: 18px; height: 18px; }
+.keyboard-help kbd:last-of-type { margin-right: 5px; }
+.site-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0 20px; color: #a8afc5; font-size: .87rem; }
+.dialog {
+  width: min(760px, calc(100% - 26px));
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  padding: 0;
+  background: #191d2b;
+  border: 1px solid #41475d;
+  border-radius: 15px;
+  color: #f3f3fc;
+  box-shadow: 0 25px 90px #06070cbf;
+  scrollbar-color: #5d6178 #191d2b;
+}
+.dialog::backdrop { background: #080a16c7; backdrop-filter: blur(5px); }
+.dialog-bar { display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 2; padding: 8px 15px 8px 21px; background: #191d2b; border-bottom: 1px solid #373c50; color: #c2c6da; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.close { width: 36px; height: 34px; display: grid; place-items: center; border: 1px solid #41475d; border-radius: 7px; background: #242a3d; color: #f3f3fc; }
+.close::before, .close::after { content: ""; grid-area: 1 / 1; width: 14px; height: 1.5px; background: currentColor; transform: rotate(45deg); }
+.close::after { transform: rotate(-45deg); }
+.close:hover { background: #383e55; }
+.dialog-body { padding: 18px 21px 14px; }
+.element-hero { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 13px 16px; border: 1px solid var(--tile-border); background: linear-gradient(118deg, var(--tile-bg), #1b202e); border-radius: 10px; }
+.element-identity { display: flex; gap: 16px; align-items: center; min-width: 0; }
+.element-emblem { display: grid; align-content: center; justify-items: start; width: 84px; min-height: 84px; flex: 0 0 84px; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--tile-border); background: var(--tile-bg); color: var(--tile-accent); }
+.element-emblem small { font-size: .75rem; color: #e3e7f3; }
+.element-emblem strong { font-size: 2.65rem; line-height: 1.05; letter-spacing: -.075em; }
+.element-kind { color: var(--tile-accent); font-size: .82rem; font-weight: 650; margin: 0 0 3px; }
+.element-identity h2, .sources-body h2 { margin: 0; line-height: 1.03; font-size: clamp(1.65rem, 4.6vw, 2.7rem); letter-spacing: -.048em; }
+.position { color: #c6cbdd; font-size: .89rem; margin: 5px 0 0; }
+.atom { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; color: var(--tile-accent); margin: 0; }
+.atom canvas { width: 84px; height: 84px; }
+.atom figcaption { color: #c6cbdd; font-size: .75rem; line-height: 1.35; }
+.atom figcaption strong { color: #eef0fc; display: block; font-size: .85rem; }
+.property-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; margin: 12px 0 0; border: 1px solid #33394d; background: #151925; border-radius: 8px; overflow: hidden; }
+.property { padding: 8px 11px; border: 1px solid #ffffff0e; min-width: 0; }
+.property dt { color: #b6bed5; font-size: .78rem; }
+.property dd { margin: 3px 0 0; color: #f3f3fc; font-weight: 650; font-size: .93rem; overflow-wrap: anywhere; }
+.property small { display: block; font-size: .73rem; color: #c4c8d9; font-weight: 400; }
+.element-text { margin-top: 13px; }
+.element-text h3 { margin: 0; font-size: .99rem; }
+.element-text p { margin: 4px 0 0; font-size: .97rem; color: #d7daeb; line-height: 1.47; }
+.card-links { display: flex; flex-wrap: wrap; gap: 7px 15px; margin-top: 13px; }
+.card-links a, .source-list a { color: #c6c3ff; text-decoration: underline; text-underline-offset: 3px; }
+.card-links a { font-size: .88rem; }
+.element-nav { padding: 9px 21px; border-top: 1px solid #33394d; display: flex; justify-content: space-between; gap: 7px; }
+.element-nav button:disabled { opacity: .4; cursor: default; }
+.sources-dialog { width: min(640px, calc(100% - 26px)); }
+.sources-body { padding: 23px 22px; }
+.source-list { list-style: none; margin: 16px 0 0; padding: 0; }
+.source-list li { padding: 10px 0; border-bottom: 1px solid #373c50; }
+.source-list li:last-child { border-bottom: 0; }
+.source-list p { margin: 5px 0 0; color: #bfc5d9; line-height: 1.4; }
+.source-note { margin: 12px 0; color: #bfc5d9; line-height: 1.4; }
+.offline-link { white-space: normal; text-decoration: none; }
+body:has(dialog[open]) { overflow: hidden; }
+@media (max-width: 1250px) {
+  .wrap { width: calc(100% - 38px); }
+}
+@media (max-width: 1210px) {
+  .mobile-hint { display: block; }
+}
+@media (min-width: 1211px) and (max-height: 800px) {
+  .header-inner { min-height: 46px; }
+  .header-actions .button { min-height: 33px; padding-block: 5px; }
+  .intro { padding: 11px 0 12px; }
+  .eyebrow { margin-bottom: 4px; }
+  h1 { font-size: 3.05rem; }
+  .intro-text { margin-top: 5px; }
+  .toolbar { padding-block: 5px; }
+  .search { min-height: 34px; }
+  .search input { min-height: 32px; }
+  .periodic-grid {
+    --tile-height: 46px;
+    grid-template-rows: 16px repeat(7, var(--tile-height)) 3px repeat(2, var(--tile-height));
+    gap: 3px;
+  }
+  .tile { grid-template-rows: 1fr auto; padding: 2px 4px; }
+  .tile .z { position: absolute; top: 4px; right: 4px; font-size: .63rem; }
+  .tile .symbol { font-size: 1.35rem; }
+  .tile .caption { font-size: .58rem; }
+  .tile.long-name .name { font-size: .56rem; }
+  .legend-item { font-size: .72rem; padding-block: 1px; }
+  .table-scroll { padding-block: 4px 8px; }
+  .table-foot { padding-block: 5px; }
+}
+@media (max-width: 680px) {
+  .wrap { width: calc(100% - 24px); }
+  .header-inner { min-height: 57px; }
+  .header-actions { gap: 5px; }
+  .header-actions .button { padding: 6px 8px; font-size: .75rem; }
+  .brand { font-size: 1rem; gap: 6px; }
+  .brand-mark { padding: 5px; }
+  .header-actions .icon-book, .header-actions .icon-expand { display: none; }
+  .intro { display: block; padding-block: 24px 19px; }
+  .intro-index { display: none; }
+  .intro-text { line-height: 1.45; }
+  .toolbar { flex-wrap: wrap; padding: 9px; gap: 7px; }
+  .search { width: 100%; }
+  .search-key, .keyboard-help { display: none; }
+  .table-foot { padding-inline: 9px; }
+  .site-footer { align-items: flex-start; font-size: .77rem; }
+  .site-footer .text-button { font-size: .78rem; }
+  .dialog-body { padding: 12px; }
+  .element-hero { padding: 11px; gap: 8px; }
+  .element-identity { gap: 10px; }
+  .element-emblem { width: 60px; flex-basis: 60px; min-height: 65px; }
+  .element-emblem strong { font-size: 1.85rem; }
+  .position { font-size: .78rem; }
+  .atom canvas { width: 56px; height: 56px; }
+  .atom figcaption { display: none; }
+  .property-grid { grid-template-columns: 1fr 1fr; }
+  .element-nav { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+@media print {
+  :root { color-scheme: light; }
+  body, .table-frame { color: #151925; background: #fff; box-shadow: none; }
+  .wrap { width: 100%; }
+  .site-header, .toolbar, .mobile-hint, .site-footer, .keyboard-help { display: none; }
+  .periodic-grid { min-width: 0; --tile-height: 44px; }
+  .tile { print-color-adjust: exact; padding: 2px; }
+  .tile .caption { font-size: .43rem; }
+  .tile .symbol { font-size: 1rem; }
+  .legend h2, .legend-item, .axis, .intro-text, .table-foot { color: #151925; }
+  .legend-item { font-size: .55rem; }
+  .tile-key { display: none; }
+}
+</style>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        Периодика
+      </a>
+      <div class="header-actions">
+        <button class="button quiet" type="button" data-open-sources><i class="icon-book" aria-hidden="true"></i>Источники</button>
+        <button class="button primary" type="button" id="fullscreen"><i class="icon-expand" aria-hidden="true"></i><span>На весь экран</span></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow"><span></span> Интерактивный справочник</p>
+        <h1 id="page-title">Таблица Менделеева</h1>
+        <p class="intro-text">Выберите элемент, чтобы узнать его свойства, историю открытия и применение.</p>
+      </div>
+      <div class="intro-index">
+        <strong>118</strong>
+        <div>элементов<small>7 периодов · 18 групп</small></div>
+      </div>
+    </section>
+    <section class="table-frame" aria-label="Периодическая система химических элементов">
+      <div class="toolbar">
+        <form class="search" id="search-form" role="search">
+          <i class="icon-search" aria-hidden="true"></i>
+          <input id="search" type="search" aria-label="Поиск по названию, символу или номеру" placeholder="Название, символ или номер" autocomplete="off" spellcheck="false">
+          <span class="search-key" aria-hidden="true">/</span>
+        </form>
+        <div class="toolbar-results">
+          <p id="result" role="status">Все 118 элементов</p>
+          <button type="button" id="reset" class="text-button" hidden>Сбросить</button>
+        </div>
+      </div>
+      <p class="mobile-hint">Проведите по таблице, чтобы увидеть остальные группы.</p>
+      <div class="table-scroll" tabindex="0" aria-label="Таблица элементов с горизонтальной прокруткой">
+        <div class="periodic-grid" id="grid">
+          <aside class="legend" aria-labelledby="legend-title">
+            <h2 id="legend-title">Категории элементов</h2>
+            <div id="categories" class="legend-items"></div>
+          </aside>
+          <aside class="tile-key" aria-label="Обозначения в ячейке">
+            <div class="tile-demo nonmetal" aria-hidden="true"><span>8</span><strong>O</strong><small>Кислород</small><small>15,999</small></div>
+            <div class="key-labels" aria-hidden="true"><span>Атомный номер</span><span>Символ</span><span>Название</span><span>Масса</span></div>
+          </aside>
+        </div>
+      </div>
+      <div class="table-foot">
+        <p><span class="notation">[&nbsp;]</span> Массовое число изотопа</p>
+        <p class="keyboard-help"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> Навигация по таблице</p>
+      </div>
+    </section>
+    <footer class="site-footer">
+      <span>Периодика · индивидуальный проект по химии</span>
+      <button type="button" class="text-button" data-open-sources>Данные и источники</button>
+    </footer>
+  </main>
+  <dialog id="element-dialog" class="dialog element-dialog" aria-labelledby="element-title">
+    <div class="dialog-bar">
+      <span>Карточка элемента</span>
+      <button type="button" class="close" aria-label="Закрыть карточку" data-close autofocus></button>
+    </div>
+    <div id="element-content"></div>
+    <nav class="element-nav" aria-label="Соседние элементы">
+      <button class="button quiet" type="button" id="prev"></button>
+      <button class="button quiet" type="button" id="next"></button>
+    </nav>
+  </dialog>
+  <dialog id="sources-dialog" class="dialog sources-dialog" aria-labelledby="sources-title">
+    <div class="dialog-bar">
+      <span>Периодика</span>
+      <button type="button" class="close" aria-label="Закрыть источники" data-close autofocus></button>
+    </div>
+    <div class="sources-body">
+      <h2 id="sources-title">Данные и источники</h2>
+      <ul class="source-list">
+        <li><strong>Материалы индивидуального проекта</strong><p>Переданный документ с русскими названиями, сведениями об открытии и применении, электронными конфигурациями и физическими свойствами.</p></li>
+        <li><a href="https://ciaaw.org/abridged-atomic-weights.htm" target="_blank" rel="noopener">CIAAW · Стандартные атомные массы</a><p>Сокращённые значения стандартных атомных масс.</p></li>
+        <li><a href="https://iupac.org/what-we-do/periodic-table-of-elements/" target="_blank" rel="noopener">IUPAC · Периодическая таблица</a><p>Символы, расположение элементов и массовые числа изотопов в квадратных скобках.</p></li>
+        <li><a href="https://pubchem.ncbi.nlm.nih.gov/periodic-table/" target="_blank" rel="noopener">PubChem · Справочник элементов</a><p>Электроотрицательность, степени окисления, первая энергия ионизации и отдельные уточнения. Ссылка на страницу элемента есть в каждой карточке.</p></li>
+        <li><a href="https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl" target="_blank" rel="noopener">NIST · Изотопный состав</a><p>Относительные массы и распространённость изотопов.</p></li>
+      </ul>
+      <p class="source-note">Знак ≈ обозначает приближённое значение. Плотность и температуры фазовых переходов зависят от условий и формы вещества.</p>
+    </div>
+  </dialog>
+  <noscript><p class="wrap">Для открытия интерактивных карточек включите JavaScript.</p></noscript>
+  <script id="element-data" type="application/json">[{"number":1,"symbol":"H","name":"Водород","english":"Hydrogen","category":"nonmetal","period":1,"group":1,"block":"s","mass":"1,0080","state":"Газ","configuration":"1s¹","shells":[1],"density":"0,0899 г/л","melting":"−259,1 °C","boiling":"−252,9 °C","discovery":"1766, Г. Кавендиш","summary":"Самый распространённый элемент во Вселенной; применяется в ракетном топливе, синтезе аммиака и водородной энергетике.","electronegativity":"2,2","oxidation":"+1, −1","ionization":"13,598"},{"number":2,"symbol":"He","name":"Гелий","english":"Helium","category":"noble","period":1,"group":18,"block":"s","mass":"4,0026","state":"Газ","configuration":"1s²","shells":[2],"density":"0,1785 г/л","melting":"−272,2 °C при повышенном давлении","boiling":"−268,9 °C","discovery":"1868, П. Жансен, Н. Локьер","summary":"Инертный газ; используется в криогенике (охлаждение магнитов МРТ), дирижаблях и защитной среде при сварке.","electronegativity":"","oxidation":"0","ionization":"24,587","reference":"https://ufn.ru/ufn2024/ufn2024_4/ufn244b.pdf"},{"number":3,"symbol":"Li","name":"Литий","english":"Lithium","category":"alkali","period":2,"group":1,"block":"s","mass":"6,94","state":"Твёрдое","configuration":"[He] 2s¹","shells":[2,1],"density":"0,534 г/см³","melting":"180,5 °C","boiling":"1342 °C","discovery":"1817, И. Арфведсон","summary":"Самый лёгкий металл; основа современных литий-ионных аккумуляторов, используется в медицине и металлургии.","electronegativity":"0,98","oxidation":"+1","ionization":"5,392"},{"number":4,"symbol":"Be","name":"Бериллий","english":"Beryllium","category":"alkaline","period":2,"group":2,"block":"s","mass":"9,0122","state":"Твёрдое","configuration":"[He] 2s²","shells":[2,2],"density":"1,85 г/см³","melting":"1287 °C","boiling":"2470 °C","discovery":"1798, Л. Воклен","summary":"Лёгкий и прочный токсичный металл; применяется в аэрокосмической отрасли, рентгеновских трубках и ядерных реакторах.","electronegativity":"1,57","oxidation":"+2","ionization":"9,323"},{"number":5,"symbol":"B","name":"Бор","english":"Boron","category":"metalloid","period":2,"group":13,"block":"p","mass":"10,81","state":"Твёрдое","configuration":"[He] 2s² 2p¹","shells":[2,3],"density":"2,34 г/см³","melting":"2076 °C","boiling":"3927 °C","discovery":"1808, Ж. Гей-Люссак, Л. Тенар","summary":"Полуметалл; используется в производстве боросиликатного стекла, стекловолокна и поглотителей нейтронов.","electronegativity":"2,04","oxidation":"+3","ionization":"8,298"},{"number":6,"symbol":"C","name":"Углерод","english":"Carbon","category":"nonmetal","period":2,"group":14,"block":"p","mass":"12,011","state":"Твёрдое","configuration":"[He] 2s² 2p²","shells":[2,4],"density":"2,267 г/см³ (графит)","melting":"При атмосферном давлении сублимирует","boiling":"≈ 3825 °C","discovery":"Известен с древности","summary":"Основа всей органической жизни; существует в виде алмаза, графита, графена; основа сталей и полимеров.","electronegativity":"2,55","oxidation":"+4, +2, −4","ionization":"11,260","boilingLabel":"Температура сублимации","reference":"https://periodic-table.rsc.org/element/6/carbon"},{"number":7,"symbol":"N","name":"Азот","english":"Nitrogen","category":"nonmetal","period":2,"group":15,"block":"p","mass":"14,007","state":"Газ","configuration":"[He] 2s² 2p³","shells":[2,5],"density":"1,251 г/л","melting":"−210,0 °C","boiling":"−195,8 °C","discovery":"1772, Д. Резерфорд","summary":"Молекулярный азот составляет около 78 % земной атмосферы. Азот используют для получения аммиака и удобрений, а жидкий азот применяют как хладагент.","electronegativity":"3,04","oxidation":"+5, +4, +3, +2, +1, −1, −2, −3","ionization":"14,534"},{"number":8,"symbol":"O","name":"Кислород","english":"Oxygen","category":"nonmetal","period":2,"group":16,"block":"p","mass":"15,999","state":"Газ","configuration":"[He] 2s² 2p⁴","shells":[2,6],"density":"1,429 г/л","melting":"−218,8 °C","boiling":"−183,0 °C","discovery":"1774, Дж. Пристли, К. Шееле","summary":"Необходим для дыхания и горения; применяется в металлургии, медицине и ракетных двигателях.","electronegativity":"3,44","oxidation":"−2","ionization":"13,618"},{"number":9,"symbol":"F","name":"Фтор","english":"Fluorine","category":"halogen","period":2,"group":17,"block":"p","mass":"18,998","state":"Газ","configuration":"[He] 2s² 2p⁵","shells":[2,7],"density":"1,696 г/л","melting":"−219,7 °C","boiling":"−188,1 °C","discovery":"1886, А. Муассан","summary":"Фтор — очень активный неметалл и сильный окислитель. Соединения фтора входят в состав фторполимеров, а фториды используют в зубных пастах.","electronegativity":"3,98","oxidation":"−1","ionization":"17,423"},{"number":10,"symbol":"Ne","name":"Неон","english":"Neon","category":"noble","period":2,"group":18,"block":"p","mass":"20,180","state":"Газ","configuration":"[He] 2s² 2p⁶","shells":[2,8],"density":"0,9002 г/л","melting":"−248,6 °C","boiling":"−246,1 °C","discovery":"1898, У. Рамзай, М. Траверс","summary":"Благородный газ; применяется в газоразрядных лампах (неоновая реклама), лазерах и криогенике.","electronegativity":"","oxidation":"0","ionization":"21,565"},{"number":11,"symbol":"Na","name":"Натрий","english":"Sodium","category":"alkali","period":3,"group":1,"block":"s","mass":"22,990","state":"Твёрдое","configuration":"[Ne] 3s¹","shells":[2,8,1],"density":"0,968 г/см³","melting":"97,8 °C","boiling":"883 °C","discovery":"1807, Г. Дэви","summary":"Мягкий, бурно реагирующий с водой металл; входит в состав поваренной соли, применяется в уличных лампах и ядерных реакторах.","electronegativity":"0,93","oxidation":"+1","ionization":"5,139"},{"number":12,"symbol":"Mg","name":"Магний","english":"Magnesium","category":"alkaline","period":3,"group":2,"block":"s","mass":"24,305","state":"Твёрдое","configuration":"[Ne] 3s²","shells":[2,8,2],"density":"1,738 г/см³","melting":"650 °C","boiling":"1091 °C","discovery":"1755, Дж. Блэк","summary":"Лёгкий конструкционный металл; используется в авиационных сплавах, пиротехнике и биохимии (хлорофилл).","electronegativity":"1,31","oxidation":"+2","ionization":"7,646"},{"number":13,"symbol":"Al","name":"Алюминий","english":"Aluminum","category":"post","period":3,"group":13,"block":"p","mass":"26,982","state":"Твёрдое","configuration":"[Ne] 3s² 3p¹","shells":[2,8,3],"density":"2,70 г/см³","melting":"660,3 °C","boiling":"2519 °C","discovery":"1825, Х. Эрстед","summary":"Самый распространённый металл в земной коре; применяется в авиастроении, строительстве, упаковке и электротехнике.","electronegativity":"1,61","oxidation":"+3","ionization":"5,986"},{"number":14,"symbol":"Si","name":"Кремний","english":"Silicon","category":"metalloid","period":3,"group":14,"block":"p","mass":"28,085","state":"Твёрдое","configuration":"[Ne] 3s² 3p²","shells":[2,8,4],"density":"2,329 г/см³","melting":"1414 °C","boiling":"3265 °C","discovery":"1823, Й. Берцелиус","summary":"Главный полупроводник современной электроники (микрочипы, солнечные батареи); основа стекла и бетона.","electronegativity":"1,9","oxidation":"+4, +2, −4","ionization":"8,152"},{"number":15,"symbol":"P","name":"Фосфор","english":"Phosphorus","category":"nonmetal","period":3,"group":15,"block":"p","mass":"30,974","state":"Твёрдое","configuration":"[Ne] 3s² 3p³","shells":[2,8,5],"density":"1,823 г/см³ (белый фосфор)","melting":"44,2 °C (белый фосфор)","boiling":"280,5 °C (белый фосфор)","discovery":"1669, Х. Бранд","summary":"Важен для ДНК и костной ткани; применяется в производстве удобрений, спичек и моющих средств.","electronegativity":"2,19","oxidation":"+5, +3, −3","ionization":"10,487"},{"number":16,"symbol":"S","name":"Сера","english":"Sulfur","category":"nonmetal","period":3,"group":16,"block":"p","mass":"32,06","state":"Твёрдое","configuration":"[Ne] 3s² 3p⁴","shells":[2,8,6],"density":"2,07 г/см³","melting":"115,2 °C","boiling":"444,6 °C","discovery":"Известна с древности","summary":"Используется для производства серной кислоты, вулканизации каучука, в порохе и фармацевтике.","electronegativity":"2,58","oxidation":"+6, +4, −2","ionization":"10,360"},{"number":17,"symbol":"Cl","name":"Хлор","english":"Chlorine","category":"halogen","period":3,"group":17,"block":"p","mass":"35,45","state":"Газ","configuration":"[Ne] 3s² 3p⁵","shells":[2,8,7],"density":"3,214 г/л","melting":"−101,5 °C","boiling":"−34,0 °C","discovery":"1774, К. Шееле","summary":"Ядовитый желто-зеленый газ; применяется для обеззараживания воды, производства ПВХ и отбеливателей.","electronegativity":"3,16","oxidation":"+7, +5, +1, −1","ionization":"12,968"},{"number":18,"symbol":"Ar","name":"Аргон","english":"Argon","category":"noble","period":3,"group":18,"block":"p","mass":"39,95","state":"Газ","configuration":"[Ne] 3s² 3p⁶","shells":[2,8,8],"density":"1,784 г/л","melting":"−189,3 °C","boiling":"−185,8 °C","discovery":"1894, Дж. Рэлей, У. Рамзай","summary":"Третий по содержанию газ в атмосфере; используется как инертная среда при сварке и заполнении стеклопакетов.","electronegativity":"","oxidation":"0","ionization":"15,760"},{"number":19,"symbol":"K","name":"Калий","english":"Potassium","category":"alkali","period":4,"group":1,"block":"s","mass":"39,098","state":"Твёрдое","configuration":"[Ar] 4s¹","shells":[2,8,8,1],"density":"0,862 г/см³","melting":"63,5 °C","boiling":"759 °C","discovery":"1807, Г. Дэви","summary":"Жизненно важный электролит в клетках; основной компонент калийных удобрений.","electronegativity":"0,82","oxidation":"+1","ionization":"4,341"},{"number":20,"symbol":"Ca","name":"Кальций","english":"Calcium","category":"alkaline","period":4,"group":2,"block":"s","mass":"40,078","state":"Твёрдое","configuration":"[Ar] 4s²","shells":[2,8,8,2],"density":"1,55 г/см³","melting":"842 °C","boiling":"1484 °C","discovery":"1808, Г. Дэви","summary":"Основа костей, зубов и раковин; применяется в металлургии и строительстве (известь, гипс, цемент).","electronegativity":"1","oxidation":"+2","ionization":"6,113"},{"number":21,"symbol":"Sc","name":"Скандий","english":"Scandium","category":"transition","period":4,"group":3,"block":"d","mass":"44,956","state":"Твёрдое","configuration":"[Ar] 3d¹ 4s²","shells":[2,8,9,2],"density":"2,985 г/см³","melting":"1541 °C","boiling":"2836 °C","discovery":"1879, Л. Нильсон","summary":"Лёгкий тугоплавкий металл; применяется в сверхлёгких алюминиево-скандиевых сплавах для авиации и спортинвентаря.","electronegativity":"1,36","oxidation":"+3","ionization":"6,561"},{"number":22,"symbol":"Ti","name":"Титан","english":"Titanium","category":"transition","period":4,"group":4,"block":"d","mass":"47,867","state":"Твёрдое","configuration":"[Ar] 3d² 4s²","shells":[2,8,10,2],"density":"4,506 г/см³","melting":"1668 °C","boiling":"3287 °C","discovery":"1791, У. Грегор","summary":"Сверхпрочный, лёгкий и коррозионностойкий металл; основа авиакосмической отрасли, хирургических имплантов и белых пигментов.","electronegativity":"1,54","oxidation":"+4, +3, +2","ionization":"6,828"},{"number":23,"symbol":"V","name":"Ванадий","english":"Vanadium","category":"transition","period":4,"group":5,"block":"d","mass":"50,942","state":"Твёрдое","configuration":"[Ar] 3d³ 4s²","shells":[2,8,11,2],"density":"6,11 г/см³","melting":"1910 °C","boiling":"3407 °C","discovery":"1801, А. дель Рио","summary":"Легирующая добавка для сверхпрочных сталей (инструменты, броня, оси автомобилей) и проточных аккумуляторов.","electronegativity":"1,63","oxidation":"+5, +4, +3, +2","ionization":"6,746"},{"number":24,"symbol":"Cr","name":"Хром","english":"Chromium","category":"transition","period":4,"group":6,"block":"d","mass":"51,996","state":"Твёрдое","configuration":"[Ar] 3d⁵ 4s¹","shells":[2,8,13,1],"density":"7,15 г/см³","melting":"1907 °C","boiling":"2671 °C","discovery":"1797, Л. Воклен","summary":"Хром придаёт нержавеющей стали устойчивость к коррозии. Хромовые покрытия защищают металлы от износа и придают им характерный блеск.","electronegativity":"1,66","oxidation":"+6, +3, +2","ionization":"6,767"},{"number":25,"symbol":"Mn","name":"Марганец","english":"Manganese","category":"transition","period":4,"group":7,"block":"d","mass":"54,938","state":"Твёрдое","configuration":"[Ar] 3d⁵ 4s²","shells":[2,8,13,2],"density":"7,21 г/см³","melting":"1246 °C","boiling":"2061 °C","discovery":"1774, Ю. Ган","summary":"Важнейший компонент выплавки стали (повышает износостойкость), используется в батарейках и ферритах.","electronegativity":"1,55","oxidation":"+7, +4, +3, +2","ionization":"7,434"},{"number":26,"symbol":"Fe","name":"Железо","english":"Iron","category":"transition","period":4,"group":8,"block":"d","mass":"55,845","state":"Твёрдое","configuration":"[Ar] 3d⁶ 4s²","shells":[2,8,14,2],"density":"7,874 г/см³","melting":"1538 °C","boiling":"2862 °C","discovery":"Известно с древности","summary":"Главный металл современной цивилизации (основа чугуна и стали); входит в состав гемоглобина крови.","electronegativity":"1,83","oxidation":"+3, +2","ionization":"7,902"},{"number":27,"symbol":"Co","name":"Кобальт","english":"Cobalt","category":"transition","period":4,"group":9,"block":"d","mass":"58,933","state":"Твёрдое","configuration":"[Ar] 3d⁷ 4s²","shells":[2,8,15,2],"density":"8,90 г/см³","melting":"1495 °C","boiling":"2927 °C","discovery":"1735, Г. Брандт","summary":"Применяется в жаропрочных сплавах, постоянных магнитах, катодах литий-ионных батарей и синих пигментах.","electronegativity":"1,88","oxidation":"+3, +2","ionization":"7,881"},{"number":28,"symbol":"Ni","name":"Никель","english":"Nickel","category":"transition","period":4,"group":10,"block":"d","mass":"58,693","state":"Твёрдое","configuration":"[Ar] 3d⁸ 4s²","shells":[2,8,16,2],"density":"8,908 г/см³","melting":"1455 °C","boiling":"2913 °C","discovery":"1751, А. Кронштедт","summary":"Используется в нержавеющей стали, аккумуляторах, монетах, катализаторах и для защитного никелирования.","electronegativity":"1,91","oxidation":"+3, +2","ionization":"7,640"},{"number":29,"symbol":"Cu","name":"Медь","english":"Copper","category":"transition","period":4,"group":11,"block":"d","mass":"63,546","state":"Твёрдое","configuration":"[Ar] 3d¹⁰ 4s¹","shells":[2,8,18,1],"density":"8,96 г/см³","melting":"1084,6 °C","boiling":"2562 °C","discovery":"Известна с древности","summary":"Один из лучших проводников электричества и тепла; основа электротехники, труб и сплавов (бронза, латунь).","electronegativity":"1,9","oxidation":"+2, +1","ionization":"7,726"},{"number":30,"symbol":"Zn","name":"Цинк","english":"Zinc","category":"transition","period":4,"group":12,"block":"d","mass":"65,38","state":"Твёрдое","configuration":"[Ar] 3d¹⁰ 4s²","shells":[2,8,18,2],"density":"7,14 г/см³","melting":"419,5 °C","boiling":"907 °C","discovery":"Известен с древности","summary":"Применяется для антикоррозийного цинкования стали, в батарейках, латуни и как важный микроэлемент для иммунитета.","electronegativity":"1,65","oxidation":"+2","ionization":"9,394"},{"number":31,"symbol":"Ga","name":"Галлий","english":"Gallium","category":"post","period":4,"group":13,"block":"p","mass":"69,723","state":"Твёрдое","configuration":"[Ar] 3d¹⁰ 4s² 4p¹","shells":[2,8,18,3],"density":"5,91 г/см³","melting":"29,8 °C","boiling":"2400 °C","discovery":"1875, П. Лекок де Буабодран","summary":"Плавится в руке; основа полупроводников (арсенид галлия), светодиодов (LED) и высокотемпературных термометров.","electronegativity":"1,81","oxidation":"+3","ionization":"5,999"},{"number":32,"symbol":"Ge","name":"Германий","english":"Germanium","category":"metalloid","period":4,"group":14,"block":"p","mass":"72,630","state":"Твёрдое","configuration":"[Ar] 3d¹⁰ 4s² 4p²","shells":[2,8,18,4],"density":"5,323 г/см³","melting":"938,3 °C","boiling":"2833 °C","discovery":"1886, К. Винклер","summary":"Полуметалл; применяется в оптоволоконных системах, инфракрасной оптике и полупроводниковых приборах.","electronegativity":"2,01","oxidation":"+4, +2","ionization":"7,900"},{"number":33,"symbol":"As","name":"Мышьяк","english":"Arsenic","category":"metalloid","period":4,"group":15,"block":"p","mass":"74,922","state":"Твёрдое","configuration":"[Ar] 3d¹⁰ 4s² 4p³","shells":[2,8,18,5],"density":"5,727 г/см³","melting":"817 °C (тройная точка)","boiling":"614 °C","discovery":"Известен с древности","summary":"Токсичный полуметалл; используется в полупроводниках, свинцовых сплавах для аккумуляторов и консервантах древесины.","electronegativity":"2,18","oxidation":"+5, +3, −3","ionization":"9,815","boilingLabel":"Температура сублимации","reference":"https://www.atsdr.cdc.gov/ToxProfiles/tp2.pdf"},{"number":34,"symbol":"Se","name":"Селен","english":"Selenium","category":"nonmetal","period":4,"group":16,"block":"p","mass":"78,971","state":"Твёрдое","configuration":"[Ar] 3d¹⁰ 4s² 4p⁴","shells":[2,8,18,6],"density":"4,81 г/см³","melting":"221 °C","boiling":"685 °C","discovery":"1817, Й. Берцелиус","summary":"Электропроводность селена меняется при освещении. Его используют в солнечных элементах и стекольной промышленности. В малых количествах селен необходим организму.","electronegativity":"2,55","oxidation":"+6, +4, −2","ionization":"9,752"},{"number":35,"symbol":"Br","name":"Бром","english":"Bromine","category":"halogen","period":4,"group":17,"block":"p","mass":"79,904","state":"Жидкое","configuration":"[Ar] 3d¹⁰ 4s² 4p⁵","shells":[2,8,18,7],"density":"3,1028 г/см³","melting":"−7,2 °C","boiling":"58,8 °C","discovery":"1826, А. Балар","summary":"Единственный жидкий неметалл при комнатной температуре; используется в антипиренах (огнезащита), фармацевтике и химии.","electronegativity":"2,96","oxidation":"+5, +1, −1","ionization":"11,814"},{"number":36,"symbol":"Kr","name":"Криптон","english":"Krypton","category":"noble","period":4,"group":18,"block":"p","mass":"83,798","state":"Газ","configuration":"[Ar] 3d¹⁰ 4s² 4p⁶","shells":[2,8,18,8],"density":"3,749 г/л","melting":"−157,4 °C","boiling":"−153,4 °C","discovery":"1898, У. Рамзай, М. Траверс","summary":"Инертный газ; применяется в энергоэффективных стеклопакетах, лазерах и высокомощных лампах.","electronegativity":"3","oxidation":"0","ionization":"14,000"},{"number":37,"symbol":"Rb","name":"Рубидий","english":"Rubidium","category":"alkali","period":5,"group":1,"block":"s","mass":"85,468","state":"Твёрдое","configuration":"[Kr] 5s¹","shells":[2,8,18,8,1],"density":"1,532 г/см³","melting":"39,3 °C","boiling":"688 °C","discovery":"1861, Р. Бунзен, Г. Кирхгоф","summary":"Мягкий щелочной металл; используется в сверхточных атомных часах, вакуумных лампах и ионных двигателях.","electronegativity":"0,82","oxidation":"+1","ionization":"4,177"},{"number":38,"symbol":"Sr","name":"Стронций","english":"Strontium","category":"alkaline","period":5,"group":2,"block":"s","mass":"87,62","state":"Твёрдое","configuration":"[Kr] 5s²","shells":[2,8,18,8,2],"density":"2,64 г/см³","melting":"777 °C","boiling":"1377 °C","discovery":"1790, А. Крофорд","summary":"Даёт ярко-красный цвет в пиротехнике и сигнальных ракетах; применяется в магнитах и специальных стёклах.","electronegativity":"0,95","oxidation":"+2","ionization":"5,695"},{"number":39,"symbol":"Y","name":"Иттрий","english":"Yttrium","category":"transition","period":5,"group":3,"block":"d","mass":"88,906","state":"Твёрдое","configuration":"[Kr] 4d¹ 5s²","shells":[2,8,18,9,2],"density":"4,472 г/см³","melting":"1526 °C","boiling":"2930 °C","discovery":"1794, Ю. Гадолин","summary":"Применяется в люминофорах для экранов, сверхпроводниках, лазерах (ИАГ-лазеры) и сверхпрочной керамике.","electronegativity":"1,22","oxidation":"+3","ionization":"6,217"},{"number":40,"symbol":"Zr","name":"Цирконий","english":"Zirconium","category":"transition","period":5,"group":4,"block":"d","mass":"91,222","state":"Твёрдое","configuration":"[Kr] 4d² 5s²","shells":[2,8,18,10,2],"density":"6,52 г/см³","melting":"1855 °C","boiling":"4409 °C","discovery":"1789, М. Клапрот","summary":"Слабо поглощает нейтроны (оболочки ТВЭЛов в ядерных реакторах); используется в керамике, стоматологии и ювелирных фианитах.","electronegativity":"1,33","oxidation":"+4","ionization":"6,634"},{"number":41,"symbol":"Nb","name":"Ниобий","english":"Niobium","category":"transition","period":5,"group":5,"block":"d","mass":"92,906","state":"Твёрдое","configuration":"[Kr] 4d⁴ 5s¹","shells":[2,8,18,12,1],"density":"8,57 г/см³","melting":"2477 °C","boiling":"4744 °C","discovery":"1801, Ч. Хэтчет","summary":"Сверхпроводящие магниты (МРТ, Большой адронный коллайдер), легирование трубных и конструкционных сталей.","electronegativity":"1,6","oxidation":"+5, +3","ionization":"6,759"},{"number":42,"symbol":"Mo","name":"Молибден","english":"Molybdenum","category":"transition","period":5,"group":6,"block":"d","mass":"95,95","state":"Твёрдое","configuration":"[Kr] 4d⁵ 5s¹","shells":[2,8,18,13,1],"density":"10,28 г/см³","melting":"2623 °C","boiling":"4639 °C","discovery":"1778, К. Шееле","summary":"Тугоплавкий металл; повышает прочность и жаростойкость сталей, используется в смазках (дисульфид молибдена) и катализаторах.","electronegativity":"2,16","oxidation":"+6","ionization":"7,092"},{"number":43,"symbol":"Tc","name":"Технеций","english":"Technetium","category":"transition","period":5,"group":7,"block":"d","mass":"[97]","state":"Твёрдое","configuration":"[Kr] 4d⁵ 5s²","shells":[2,8,18,13,2],"density":"11 г/см³","melting":"2157 °C","boiling":"4265 °C","discovery":"1937, К. Перрье, Э. Сегре","summary":"Первый искусственно синтезированный элемент; радиоактивен; незаменим в ядерной медицине для диагностики органов.","electronegativity":"1,9","oxidation":"+7, +6, +4","ionization":"7,28"},{"number":44,"symbol":"Ru","name":"Рутений","english":"Ruthenium","category":"transition","period":5,"group":8,"block":"d","mass":"101,07","state":"Твёрдое","configuration":"[Kr] 4d⁷ 5s¹","shells":[2,8,18,15,1],"density":"12,45 г/см³","melting":"2334 °C","boiling":"4150 °C","discovery":"1844, К. Клаус","summary":"Платиновый металл; используется для упрочнения электрических контактов, в химических катализаторах и жёстких дисках.","electronegativity":"2,2","oxidation":"+3","ionization":"7,361"},{"number":45,"symbol":"Rh","name":"Родий","english":"Rhodium","category":"transition","period":5,"group":9,"block":"d","mass":"102,91","state":"Твёрдое","configuration":"[Kr] 4d⁸ 5s¹","shells":[2,8,18,16,1],"density":"12,41 г/см³","melting":"1964 °C","boiling":"3695 °C","discovery":"1803, У. Волластон","summary":"Один из самых дорогих драгоценных металлов; ключевой компонент автомобильных катализаторов и защитных покрытий ювелирных изделий.","electronegativity":"2,28","oxidation":"+3","ionization":"7,459"},{"number":46,"symbol":"Pd","name":"Палладий","english":"Palladium","category":"transition","period":5,"group":10,"block":"d","mass":"106,42","state":"Твёрдое","configuration":"[Kr] 4d¹⁰","shells":[2,8,18,18],"density":"12,023 г/см³","melting":"1554,9 °C","boiling":"2963 °C","discovery":"1803, У. Волластон","summary":"Способен поглощать огромные объёмы водорода; используется в автокатализаторах, электронике и ювелирном деле (белое золото).","electronegativity":"2,2","oxidation":"+3, +2","ionization":"8,337"},{"number":47,"symbol":"Ag","name":"Серебро","english":"Silver","category":"transition","period":5,"group":11,"block":"d","mass":"107,87","state":"Твёрдое","configuration":"[Kr] 4d¹⁰ 5s¹","shells":[2,8,18,18,1],"density":"10,49 г/см³","melting":"961,8 °C","boiling":"2162 °C","discovery":"Известно с древности","summary":"Обладает наивысшей электропроводностью и теплопроводностью среди всех металлов; применяется в электронике, зеркалах, медицине и ювелирном деле.","electronegativity":"1,93","oxidation":"+1","ionization":"7,576"},{"number":48,"symbol":"Cd","name":"Кадмий","english":"Cadmium","category":"transition","period":5,"group":12,"block":"d","mass":"112,41","state":"Твёрдое","configuration":"[Kr] 4d¹⁰ 5s²","shells":[2,8,18,18,2],"density":"8,65 г/см³","melting":"321,1 °C","boiling":"767 °C","discovery":"1817, Ф. Штромейер","summary":"Токсичный тяжёлый металл; применяется в никель-кадмиевых аккумуляторах, пигментах и стержнях ядерных реакторов.","electronegativity":"1,69","oxidation":"+2","ionization":"8,994"},{"number":49,"symbol":"In","name":"Индий","english":"Indium","category":"post","period":5,"group":13,"block":"p","mass":"114,82","state":"Твёрдое","configuration":"[Kr] 4d¹⁰ 5s² 5p¹","shells":[2,8,18,18,3],"density":"7,31 г/см³","melting":"156,6 °C","boiling":"2072 °C","discovery":"1863, Ф. Райх, Т. Рихтер","summary":"Мягкий металл; основа прозрачных проводящих покрытий (ITO) для сенсорных экранов смартфонов и ЖК-дисплеев.","electronegativity":"1,78","oxidation":"+3","ionization":"5,786"},{"number":50,"symbol":"Sn","name":"Олово","english":"Tin","category":"post","period":5,"group":14,"block":"p","mass":"118,71","state":"Твёрдое","configuration":"[Kr] 4d¹⁰ 5s² 5p²","shells":[2,8,18,18,4],"density":"7,265 г/см³","melting":"231,9 °C","boiling":"2602 °C","discovery":"Известно с древности","summary":"Основа припоев в электронике, белой жести для консервных банок и бронзовых сплавов.","electronegativity":"1,96","oxidation":"+4, +2","ionization":"7,344"},{"number":51,"symbol":"Sb","name":"Сурьма","english":"Antimony","category":"metalloid","period":5,"group":15,"block":"p","mass":"121,76","state":"Твёрдое","configuration":"[Kr] 4d¹⁰ 5s² 5p³","shells":[2,8,18,18,5],"density":"6,697 г/см³","melting":"630,6 °C","boiling":"1587 °C","discovery":"Известна с древности","summary":"Полуметалл; используется в огнезащитных составах, свинцовых аккумуляторах, полупроводниках и сплавах для подшипников.","electronegativity":"2,05","oxidation":"+5, +3, −3","ionization":"8,64"},{"number":52,"symbol":"Te","name":"Теллур","english":"Tellurium","category":"metalloid","period":5,"group":16,"block":"p","mass":"127,60","state":"Твёрдое","configuration":"[Kr] 4d¹⁰ 5s² 5p⁴","shells":[2,8,18,18,6],"density":"6,24 г/см³","melting":"449,5 °C","boiling":"988 °C","discovery":"1782, Ф. Мюллер фон Райхенштейн","summary":"Редкий полуметалл; применяется в тонкоплёночных солнечных батареях (CdTe), термоэлектрических генераторах и металлургии.","electronegativity":"2,1","oxidation":"+6, +4, −2","ionization":"9,010"},{"number":53,"symbol":"I","name":"Иод","english":"Iodine","category":"halogen","period":5,"group":17,"block":"p","mass":"126,90","state":"Твёрдое","configuration":"[Kr] 4d¹⁰ 5s² 5p⁵","shells":[2,8,18,18,7],"density":"4,933 г/см³","melting":"113,7 °C","boiling":"184,3 °C","discovery":"1811, Б. Куртуа","summary":"Жизненно важен для гормонов щитовидной железы; применяется в антисептиках, контрастных веществах для рентгена и ЖК-экранах.","electronegativity":"2,66","oxidation":"+7, +5, +1, −1","ionization":"10,451"},{"number":54,"symbol":"Xe","name":"Ксенон","english":"Xenon","category":"noble","period":5,"group":18,"block":"p","mass":"131,29","state":"Газ","configuration":"[Kr] 4d¹⁰ 5s² 5p⁶","shells":[2,8,18,18,8],"density":"5,894 г/л","melting":"−111,8 °C","boiling":"−108,1 °C","discovery":"1898, У. Рамзай, М. Траверс","summary":"Тяжёлый благородный газ; используется в автомобильных фарах, кинопроекторах, ионных двигателях спутников и в медицине для наркоза.","electronegativity":"2,6","oxidation":"0","ionization":"12,130"},{"number":55,"symbol":"Cs","name":"Цезий","english":"Cesium","category":"alkali","period":6,"group":1,"block":"s","mass":"132,91","state":"Твёрдое","configuration":"[Xe] 6s¹","shells":[2,8,18,18,8,1],"density":"1,93 г/см³","melting":"28,5 °C","boiling":"671 °C","discovery":"1860, Р. Бунзен, Г. Кирхгоф","summary":"Самый химически активный металл; плавится почти при комнатной температуре; эталон секунды в атомных часах.","electronegativity":"0,79","oxidation":"+1","ionization":"3,894"},{"number":56,"symbol":"Ba","name":"Барий","english":"Barium","category":"alkaline","period":6,"group":2,"block":"s","mass":"137,33","state":"Твёрдое","configuration":"[Xe] 6s²","shells":[2,8,18,18,8,2],"density":"3,51 г/см³","melting":"727 °C","boiling":"1845 °C","discovery":"1808, Г. Дэви","summary":"Даёт зелёное пламя в пиротехнике; сульфат бария используется для рентгена ЖКТ и в буровых растворах.","electronegativity":"0,89","oxidation":"+2","ionization":"5,212"},{"number":57,"symbol":"La","name":"Лантан","english":"Lanthanum","category":"lanthanide","period":6,"group":null,"block":"f","mass":"138,91","state":"Твёрдое","configuration":"[Xe] 5d¹ 6s²","shells":[2,8,18,18,9,2],"density":"6,162 г/см³","melting":"920 °C","boiling":"3464 °C","discovery":"1839, К. Мосандер","summary":"Родоначальник лантаноидов; применяется в оптических линзах камер, электродах никель-металлгидридных батарей и катализаторах.","electronegativity":"1,1","oxidation":"+3","ionization":"5,577"},{"number":58,"symbol":"Ce","name":"Церий","english":"Cerium","category":"lanthanide","period":6,"group":null,"block":"f","mass":"140,12","state":"Твёрдое","configuration":"[Xe] 4f¹ 5d¹ 6s²","shells":[2,8,18,19,9,2],"density":"6,770 г/см³","melting":"795 °C","boiling":"3443 °C","discovery":"1803, Й. Берцелиус, В. Хизингер, М. Клапрот","summary":"Самый распространённый редкоземельный металл; основа кремней для зажигалок, катализаторов авто и полировальных порошков для стекла.","electronegativity":"1,12","oxidation":"+4, +3","ionization":"5,539"},{"number":59,"symbol":"Pr","name":"Празеодим","english":"Praseodymium","category":"lanthanide","period":6,"group":null,"block":"f","mass":"140,91","state":"Твёрдое","configuration":"[Xe] 4f³ 6s²","shells":[2,8,18,21,8,2],"density":"6,77 г/см³","melting":"935 °C","boiling":"3520 °C","discovery":"1885, К. Ауэр фон Вельсбах","summary":"Используется в сверхсильных магнитах, авиационных сплавах и для окрашивания стекла в жёлто-зелёный цвет (очки стеклодувов).","electronegativity":"1,13","oxidation":"+3","ionization":"5,464"},{"number":60,"symbol":"Nd","name":"Неодим","english":"Neodymium","category":"lanthanide","period":6,"group":null,"block":"f","mass":"144,24","state":"Твёрдое","configuration":"[Xe] 4f⁴ 6s²","shells":[2,8,18,22,8,2],"density":"7,01 г/см³","melting":"1024 °C","boiling":"3074 °C","discovery":"1885, К. Ауэр фон Вельсбах","summary":"Основа самых мощных постоянных магнитов в мире (неодимовые магниты в наушниках, электромобилях и жёстких дисках) и мощных лазеров.","electronegativity":"1,14","oxidation":"+3","ionization":"5,525"},{"number":61,"symbol":"Pm","name":"Прометий","english":"Promethium","category":"lanthanide","period":6,"group":null,"block":"f","mass":"[145]","state":"Твёрдое","configuration":"[Xe] 4f⁵ 6s²","shells":[2,8,18,23,8,2],"density":"7,26 г/см³","melting":"1042 °C","boiling":"3000 °C","discovery":"1945, Дж. Маринский, Л. Гленденин, Ч. Кориэлл","summary":"У прометия нет стабильных изотопов. Изотоп прометий-147 использовали в источниках света и в компактных радиоизотопных источниках питания.","electronegativity":"","oxidation":"+3","ionization":"5,55"},{"number":62,"symbol":"Sm","name":"Самарий","english":"Samarium","category":"lanthanide","period":6,"group":null,"block":"f","mass":"150,36","state":"Твёрдое","configuration":"[Xe] 4f⁶ 6s²","shells":[2,8,18,24,8,2],"density":"7,52 г/см³","melting":"1072 °C","boiling":"1794 °C","discovery":"1879, П. Лекок де Буабодран","summary":"Используется в термостойких самарий-кобальтовых магнитах, поглотителях нейтронов и радиотерапии рака.","electronegativity":"1,17","oxidation":"+3, +2","ionization":"5,644"},{"number":63,"symbol":"Eu","name":"Европий","english":"Europium","category":"lanthanide","period":6,"group":null,"block":"f","mass":"151,96","state":"Твёрдое","configuration":"[Xe] 4f⁷ 6s²","shells":[2,8,18,25,8,2],"density":"5,244 г/см³","melting":"826 °C","boiling":"1529 °C","discovery":"1901, Э. Демарсе","summary":"Самый реакционноспособный редкоземельный металл; красный и синий люминофор в экранах и защита банкнот евро от подделок.","electronegativity":"","oxidation":"+3, +2","ionization":"5,670"},{"number":64,"symbol":"Gd","name":"Гадолиний","english":"Gadolinium","category":"lanthanide","period":6,"group":null,"block":"f","mass":"157,25","state":"Твёрдое","configuration":"[Xe] 4f⁷ 5d¹ 6s²","shells":[2,8,18,25,9,2],"density":"7,90 г/см³","melting":"1312 °C","boiling":"3273 °C","discovery":"1880, Ж. де Мариньяк","summary":"Обладает рекордным сечением захвата нейтронов; главное контрастное вещество для МРТ-диагностики.","electronegativity":"1,2","oxidation":"+3","ionization":"6,150"},{"number":65,"symbol":"Tb","name":"Тербий","english":"Terbium","category":"lanthanide","period":6,"group":null,"block":"f","mass":"158,93","state":"Твёрдое","configuration":"[Xe] 4f⁹ 6s²","shells":[2,8,18,27,8,2],"density":"8,23 г/см³","melting":"1356 °C","boiling":"3230 °C","discovery":"1843, К. Мосандер","summary":"Зелёный люминофор в дисплеях и энергосберегающих лампах; применяется в магнитострикционных сплавах (терфенол-D).","electronegativity":"","oxidation":"+3","ionization":"5,864"},{"number":66,"symbol":"Dy","name":"Диспрозий","english":"Dysprosium","category":"lanthanide","period":6,"group":null,"block":"f","mass":"162,50","state":"Твёрдое","configuration":"[Xe] 4f¹⁰ 6s²","shells":[2,8,18,28,8,2],"density":"8,540 г/см³","melting":"1407 °C","boiling":"2567 °C","discovery":"1886, П. Лекок де Буабодран","summary":"Повышает термостойкость неодимовых магнитов (критически важен для двигателей электромобилей и ветрогенераторов).","electronegativity":"1,22","oxidation":"+3","ionization":"5,939"},{"number":67,"symbol":"Ho","name":"Гольмий","english":"Holmium","category":"lanthanide","period":6,"group":null,"block":"f","mass":"164,93","state":"Твёрдое","configuration":"[Xe] 4f¹¹ 6s²","shells":[2,8,18,29,8,2],"density":"8,79 г/см³","melting":"1461 °C","boiling":"2600 °C","discovery":"1878, М. Делафонтен, Ж. Соре, П. Клеве","summary":"Обладает самым сильным магнитным моментом среди всех элементов; применяется в медицинских лазерах и магнитных концентраторах.","electronegativity":"1,23","oxidation":"+3","ionization":"6,022"},{"number":68,"symbol":"Er","name":"Эрбий","english":"Erbium","category":"lanthanide","period":6,"group":null,"block":"f","mass":"167,26","state":"Твёрдое","configuration":"[Xe] 4f¹² 6s²","shells":[2,8,18,30,8,2],"density":"9,066 г/см³","melting":"1529 °C","boiling":"2868 °C","discovery":"1843, К. Мосандер","summary":"Ключевой элемент усилителей сигнала в магистральных оптоволоконных линиях интернета; используется в косметологических лазерах.","electronegativity":"1,24","oxidation":"+3","ionization":"6,108"},{"number":69,"symbol":"Tm","name":"Тулий","english":"Thulium","category":"lanthanide","period":6,"group":null,"block":"f","mass":"168,93","state":"Твёрдое","configuration":"[Xe] 4f¹³ 6s²","shells":[2,8,18,31,8,2],"density":"9,32 г/см³","melting":"1545 °C","boiling":"1950 °C","discovery":"1879, П. Клеве","summary":"Один из самых редких лантаноидов; применяется в портативных рентгеновских аппаратах и хирургических лазерах.","electronegativity":"1,25","oxidation":"+3","ionization":"6,184"},{"number":70,"symbol":"Yb","name":"Иттербий","english":"Ytterbium","category":"lanthanide","period":6,"group":null,"block":"f","mass":"173,05","state":"Твёрдое","configuration":"[Xe] 4f¹⁴ 6s²","shells":[2,8,18,32,8,2],"density":"6,90 г/см³","melting":"824 °C","boiling":"1196 °C","discovery":"1878, Ж. де Мариньяк","summary":"Используется в волоконных лазерах, сверхточных оптических атомных часах и для легирования нержавеющей стали.","electronegativity":"","oxidation":"+3, +2","ionization":"6,254"},{"number":71,"symbol":"Lu","name":"Лютеций","english":"Lutetium","category":"lanthanide","period":6,"group":null,"block":"d","mass":"174,97","state":"Твёрдое","configuration":"[Xe] 4f¹⁴ 5d¹ 6s²","shells":[2,8,18,32,9,2],"density":"9,841 г/см³","melting":"1652 °C","boiling":"3402 °C","discovery":"1907, Ж. Урбен, К. Ауэр фон Вельсбах","summary":"Самый тяжёлый и твёрдый из лантаноидов; применяется в детекторах позитронно-эмиссионной томографии (ПЭТ) и нефтепереработке.","electronegativity":"1,27","oxidation":"+3","ionization":"5,426"},{"number":72,"symbol":"Hf","name":"Гафний","english":"Hafnium","category":"transition","period":6,"group":4,"block":"d","mass":"178,49","state":"Твёрдое","configuration":"[Xe] 4f¹⁴ 5d² 6s²","shells":[2,8,18,32,10,2],"density":"13,31 г/см³","melting":"2233 °C","boiling":"4603 °C","discovery":"1923, Д. Костер, Д. Хевеши","summary":"Сильно поглощает нейтроны (управляющие стержни ядерных реакторов); используется в современных микропроцессорах и плазменной резке.","electronegativity":"1,3","oxidation":"+4","ionization":"6,825"},{"number":73,"symbol":"Ta","name":"Тантал","english":"Tantalum","category":"transition","period":6,"group":5,"block":"d","mass":"180,95","state":"Твёрдое","configuration":"[Xe] 4f¹⁴ 5d³ 6s²","shells":[2,8,18,32,11,2],"density":"16,69 г/см³","melting":"3017 °C","boiling":"5458 °C","discovery":"1802, А. Экеберг","summary":"Сверхтугоплавкий и биосовместимый металл; основа миниатюрных конденсаторов в смартфонах и хирургических имплантов.","electronegativity":"1,5","oxidation":"+5","ionization":"7,89"},{"number":74,"symbol":"W","name":"Вольфрам","english":"Tungsten","category":"transition","period":6,"group":6,"block":"d","mass":"183,84","state":"Твёрдое","configuration":"[Xe] 4f¹⁴ 5d⁴ 6s²","shells":[2,8,18,32,12,2],"density":"19,25 г/см³","melting":"3422 °C","boiling":"5555 °C","discovery":"1783, Х. и Ф. Элуяр","summary":"Самый тугоплавкий металл в природе; применяется в нитях накаливания, сверхтвёрдых резцах (карбид вольфрама) и бронебойных сердечниках.","electronegativity":"2,36","oxidation":"+6","ionization":"7,98"},{"number":75,"symbol":"Re","name":"Рений","english":"Rhenium","category":"transition","period":6,"group":7,"block":"d","mass":"186,21","state":"Твёрдое","configuration":"[Xe] 4f¹⁴ 5d⁵ 6s²","shells":[2,8,18,32,13,2],"density":"21,02 г/см³","melting":"3186 °C","boiling":"5596 °C","discovery":"1925, В. Ноддак, И. Такке, О. Берг","summary":"Один из самых редких и плотных металлов; незаменим в жаропрочных лопатках турбин реактивных двигателей и катализаторах.","electronegativity":"1,9","oxidation":"+7, +6, +4","ionization":"7,88"},{"number":76,"symbol":"Os","name":"Осмий","english":"Osmium","category":"transition","period":6,"group":8,"block":"d","mass":"190,23","state":"Твёрдое","configuration":"[Xe] 4f¹⁴ 5d⁶ 6s²","shells":[2,8,18,32,14,2],"density":"22,59 г/см³","melting":"3033 °C","boiling":"5012 °C","discovery":"1803, С. Теннант","summary":"Самое плотное природное вещество на Земле; используется в сверхизносостойких узлах, перьях элитных ручек и микроскопии.","electronegativity":"2,2","oxidation":"+4, +3","ionization":"8,7"},{"number":77,"symbol":"Ir","name":"Иридий","english":"Iridium","category":"transition","period":6,"group":9,"block":"d","mass":"192,22","state":"Твёрдое","configuration":"[Xe] 4f¹⁴ 5d⁷ 6s²","shells":[2,8,18,32,15,2],"density":"22,56 г/см³","melting":"2446 °C","boiling":"4428 °C","discovery":"1803, С. Теннант","summary":"Самый коррозионностойкий металл (не растворяется даже в царской водке); применяется в свечах зажигания, тиглях и эталонах.","electronegativity":"2,2","oxidation":"+4, +3","ionization":"9,1"},{"number":78,"symbol":"Pt","name":"Платина","english":"Platinum","category":"transition","period":6,"group":10,"block":"d","mass":"195,08","state":"Твёрдое","configuration":"[Xe] 4f¹⁴ 5d⁹ 6s¹","shells":[2,8,18,32,17,1],"density":"21,45 г/см³","melting":"1768,3 °C","boiling":"3825 °C","discovery":"Известна с древности (описана в 1735)","summary":"Благородный металл; важнейший катализатор в автопроме и водородных топливных элементах, применяется в ювелирном деле и медицине.","electronegativity":"2,28","oxidation":"+4, +2","ionization":"9"},{"number":79,"symbol":"Au","name":"Золото","english":"Gold","category":"transition","period":6,"group":11,"block":"d","mass":"196,97","state":"Твёрдое","configuration":"[Xe] 4f¹⁴ 5d¹⁰ 6s¹","shells":[2,8,18,32,18,1],"density":"19,30 г/см³","melting":"1064,2 °C","boiling":"2856 °C","discovery":"Известно с древности","summary":"Самый ковкий и пластичный металл; не окисляется на воздухе; основа ювелирной отрасли, микроэлектроники (контакты) и золотовалютных резервов.","electronegativity":"2,54","oxidation":"+3, +1","ionization":"9,226"},{"number":80,"symbol":"Hg","name":"Ртуть","english":"Mercury","category":"transition","period":6,"group":12,"block":"d","mass":"200,59","state":"Жидкое","configuration":"[Xe] 4f¹⁴ 5d¹⁰ 6s²","shells":[2,8,18,32,18,2],"density":"13,534 г/см³","melting":"−38,8 °C","boiling":"356,7 °C","discovery":"Известна с древности","summary":"Единственный металл, жидкий при комнатной температуре; токсична; применяется в люминесцентных лампах, барометрах и науке.","electronegativity":"2","oxidation":"+2, +1","ionization":"10,438"},{"number":81,"symbol":"Tl","name":"Таллий","english":"Thallium","category":"post","period":6,"group":13,"block":"p","mass":"204,38","state":"Твёрдое","configuration":"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p¹","shells":[2,8,18,32,18,3],"density":"11,85 г/см³","melting":"304 °C","boiling":"1473 °C","discovery":"1861, У. Крукс","summary":"Крайне токсичный тяжёлый металл; применяется в инфракрасной оптике, сцинтилляторах и кардиологической диагностике.","electronegativity":"1,62","oxidation":"+3, +1","ionization":"6,108"},{"number":82,"symbol":"Pb","name":"Свинец","english":"Lead","category":"post","period":6,"group":14,"block":"p","mass":"207,2","state":"Твёрдое","configuration":"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²","shells":[2,8,18,32,18,4],"density":"11,34 г/см³","melting":"327,5 °C","boiling":"1749 °C","discovery":"Известен с древности","summary":"Мягкий тяжёлый металл; основа автомобильных аккумуляторов, защиты от радиации и грузил.","electronegativity":"2,33","oxidation":"+4, +2","ionization":"7,417"},{"number":83,"symbol":"Bi","name":"Висмут","english":"Bismuth","category":"post","period":6,"group":15,"block":"p","mass":"208,98","state":"Твёрдое","configuration":"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p³","shells":[2,8,18,32,18,5],"density":"9,78 г/см³","melting":"271,5 °C","boiling":"1564 °C","discovery":"Известен с древности (описан в 1753)","summary":"Самый тяжёлый практически стабильный элемент; нетоксичен; используется в лекарствах для ЖКТ, легкоплавких сплавах и косметике.","electronegativity":"2,02","oxidation":"+5, +3","ionization":"7,289"},{"number":84,"symbol":"Po","name":"Полоний","english":"Polonium","category":"metalloid","period":6,"group":16,"block":"p","mass":"[209]","state":"Твёрдое","configuration":"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁴","shells":[2,8,18,32,18,6],"density":"9,196 г/см³","melting":"254 °C","boiling":"962 °C","discovery":"1898, М. Склодовская-Кюри, П. Кюри","summary":"Сильно радиоактивный металлоид; применяется в антистатических щётках и как источник тепла в космических аппаратах.","electronegativity":"2","oxidation":"+4, +2","ionization":"8,417"},{"number":85,"symbol":"At","name":"Астат","english":"Astatine","category":"halogen","period":6,"group":17,"block":"p","mass":"[210]","state":"Твёрдое","configuration":"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁵","shells":[2,8,18,32,18,7],"density":"≈ 6,4 г/см³","melting":"≈ 302 °C","boiling":"≈ 337 °C","discovery":"1940, Д. Корсон, К. Маккензи, Э. Сегре","summary":"Астат — один из самых редких природных элементов. Астат-211 исследуют как источник альфа-частиц для направленной терапии опухолей.","electronegativity":"2,2","oxidation":"+7, +5, +3, +1, −1","ionization":"9,5"},{"number":86,"symbol":"Rn","name":"Радон","english":"Radon","category":"noble","period":6,"group":18,"block":"p","mass":"[222]","state":"Газ","configuration":"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁶","shells":[2,8,18,32,18,8],"density":"9,73 г/л","melting":"−71 °C","boiling":"−61,7 °C","discovery":"1900, Ф. Дорн","summary":"Самый тяжёлый радиоактивный благородный газ; выделяется из земной коры, используется в радоновых ваннах и геологии.","electronegativity":"","oxidation":"0","ionization":"10,745"},{"number":87,"symbol":"Fr","name":"Франций","english":"Francium","category":"alkali","period":7,"group":1,"block":"s","mass":"[223]","state":"Твёрдое (предположительно)","configuration":"[Rn] 7s¹","shells":[2,8,18,32,18,8,1],"density":"≈ 2,48 г/см³","melting":"≈ 27 °C","boiling":"≈ 677 °C","discovery":"1939, М. Перей","summary":"Крайне радиоактивный и редкий щелочной металл (период полураспада всего 22 минуты); используется только в научных исследованиях.","electronegativity":"0,7","oxidation":"+1","ionization":"3,9"},{"number":88,"symbol":"Ra","name":"Радий","english":"Radium","category":"alkaline","period":7,"group":2,"block":"s","mass":"[226]","state":"Твёрдое","configuration":"[Rn] 7s²","shells":[2,8,18,32,18,8,2],"density":"5,5 г/см³","melting":"700 °C","boiling":"1737 °C","discovery":"1898, М. Склодовская-Кюри, П. Кюри","summary":"Сильно радиоактивный металл, светящийся в темноте; ранее использовался в светящихся красках, сейчас — в таргетной терапии рака костей.","electronegativity":"0,9","oxidation":"+2","ionization":"5,279"},{"number":89,"symbol":"Ac","name":"Актиний","english":"Actinium","category":"actinide","period":7,"group":null,"block":"f","mass":"[227]","state":"Твёрдое","configuration":"[Rn] 6d¹ 7s²","shells":[2,8,18,32,18,9,2],"density":"10,07 г/см³","melting":"1050 °C","boiling":"3200 °C","discovery":"1899, А. Дебьерн","summary":"Актиний открывает ряд актиноидов. Изотоп актиний-225 изучают и применяют в исследованиях направленной альфа-терапии.","electronegativity":"1,1","oxidation":"+3","ionization":"5,17"},{"number":90,"symbol":"Th","name":"Торий","english":"Thorium","category":"actinide","period":7,"group":null,"block":"f","mass":"232,04","state":"Твёрдое","configuration":"[Rn] 6d² 7s²","shells":[2,8,18,32,18,10,2],"density":"11,724 г/см³","melting":"1750 °C","boiling":"4788 °C","discovery":"1829, Й. Берцелиус","summary":"Слаборадиоактивный металл; перспективное ядерное топливо будущего, применяется в жаропрочных сплавах, оптических линзах и газокалильных сетках.","electronegativity":"1,3","oxidation":"+4","ionization":"6,08"},{"number":91,"symbol":"Pa","name":"Протактиний","english":"Protactinium","category":"actinide","period":7,"group":null,"block":"f","mass":"231,04","state":"Твёрдое","configuration":"[Rn] 5f² 6d¹ 7s²","shells":[2,8,18,32,20,9,2],"density":"15,37 г/см³","melting":"1568 °C","boiling":"4027 °C","discovery":"1913, К. Фаянс, О. Гёринг","summary":"Редкий, крайне токсичный и радиоактивный актиноид; практического применения вне фундаментальной науки не имеет.","electronegativity":"1,5","oxidation":"+5, +4","ionization":"5,89"},{"number":92,"symbol":"U","name":"Уран","english":"Uranium","category":"actinide","period":7,"group":null,"block":"f","mass":"238,03","state":"Твёрдое","configuration":"[Rn] 5f³ 6d¹ 7s²","shells":[2,8,18,32,21,9,2],"density":"19,1 г/см³","melting":"1132,2 °C","boiling":"4131 °C","discovery":"1789, М. Клапрот","summary":"Самый тяжёлый элемент, встречающийся в природе в значительных количествах; главное топливо атомных электростанций и основа ядерного оружия.","electronegativity":"1,38","oxidation":"+6, +5, +4, +3","ionization":"6,194"},{"number":93,"symbol":"Np","name":"Нептуний","english":"Neptunium","category":"actinide","period":7,"group":null,"block":"f","mass":"[237]","state":"Твёрдое","configuration":"[Rn] 5f⁴ 6d¹ 7s²","shells":[2,8,18,32,22,9,2],"density":"20,45 г/см³","melting":"644 °C","boiling":"3902 °C","discovery":"1940, Э. Макмиллан, Ф. Абельсон","summary":"Первый синтезированный трансурановый элемент; используется как сырьё для получения плутония-238 и в детекторах нейтронов.","electronegativity":"1,36","oxidation":"+6, +5, +4, +3","ionization":"6,266"},{"number":94,"symbol":"Pu","name":"Плутоний","english":"Plutonium","category":"actinide","period":7,"group":null,"block":"f","mass":"[244]","state":"Твёрдое","configuration":"[Rn] 5f⁶ 7s²","shells":[2,8,18,32,24,8,2],"density":"19,816 г/см³","melting":"639,4 °C","boiling":"3228 °C","discovery":"1940, Г. Сиборг и др.","summary":"Ключевой элемент ядерной энергетики и оружия; изотоп Pu-238 служит источником энергии (РИТЭГ) для дальних космических зондов («Вояджер», марсоходы).","electronegativity":"1,28","oxidation":"+6, +5, +4, +3","ionization":"6,06"},{"number":95,"symbol":"Am","name":"Америций","english":"Americium","category":"actinide","period":7,"group":null,"block":"f","mass":"[243]","state":"Твёрдое","configuration":"[Rn] 5f⁷ 7s²","shells":[2,8,18,32,25,8,2],"density":"12 г/см³","melting":"1176 °C","boiling":"2607 °C","discovery":"1944, Г. Сиборг и др.","summary":"Единственный синтетический элемент, используемый в быту — в ионизационных датчиках дыма; также применяется в нейтронной радиографии.","electronegativity":"1,3","oxidation":"+6, +5, +4, +3","ionization":"5,993"},{"number":96,"symbol":"Cm","name":"Кюрий","english":"Curium","category":"actinide","period":7,"group":null,"block":"f","mass":"[247]","state":"Твёрдое","configuration":"[Rn] 5f⁷ 6d¹ 7s²","shells":[2,8,18,32,25,9,2],"density":"13,51 г/см³","melting":"1340 °C","boiling":"3110 °C","discovery":"1944, Г. Сиборг, Р. Джеймс, А. Гиорсо","summary":"Сильно радиоактивен; используется в альфа-спектрометрах марсоходов для анализа состава грунта и в компактных источниках энергии.","electronegativity":"1,3","oxidation":"+3","ionization":"6,02"},{"number":97,"symbol":"Bk","name":"Берклий","english":"Berkelium","category":"actinide","period":7,"group":null,"block":"f","mass":"[247]","state":"Твёрдое","configuration":"[Rn] 5f⁹ 7s²","shells":[2,8,18,32,27,8,2],"density":"14,78 г/см³","melting":"986 °C","boiling":"2627 °C","discovery":"1949, С. Томпсон, А. Гиорсо, Г. Сиборг","summary":"Синтетический актиноид; применяется в основном как мишень для синтеза более тяжёлых элементов (например, теннессина).","electronegativity":"1,3","oxidation":"+4, +3","ionization":"6,23"},{"number":98,"symbol":"Cf","name":"Калифорний","english":"Californium","category":"actinide","period":7,"group":null,"block":"f","mass":"[251]","state":"Твёрдое","configuration":"[Rn] 5f¹⁰ 7s²","shells":[2,8,18,32,28,8,2],"density":"15,1 г/см³","melting":"900 °C","boiling":"1470 °C","discovery":"1950, С. Томпсон, К. Стрит, А. Гиорсо, Г. Сиборг","summary":"Калифорний-252 служит источником нейтронов. Его применяют для нейтронного анализа материалов и в некоторых промышленных измерениях.","electronegativity":"1,3","oxidation":"+3","ionization":"6,30"},{"number":99,"symbol":"Es","name":"Эйнштейний","english":"Einsteinium","category":"actinide","period":7,"group":null,"block":"f","mass":"[252]","state":"Твёрдое","configuration":"[Rn] 5f¹¹ 7s²","shells":[2,8,18,32,29,8,2],"density":"8,84 г/см³","melting":"860 °C","boiling":"996 °C","discovery":"1952, А. Гиорсо и др.","summary":"Эйнштейний впервые обнаружили в продуктах термоядерного взрыва. Этот радиоактивный элемент получают в малых количествах для научных исследований.","electronegativity":"1,3","oxidation":"+3","ionization":"6,42"},{"number":100,"symbol":"Fm","name":"Фермий","english":"Fermium","category":"actinide","period":7,"group":null,"block":"f","mass":"[257]","state":"Твёрдое","configuration":"[Rn] 5f¹² 7s²","shells":[2,8,18,32,30,8,2],"density":"≈ 9,7 г/см³","melting":"1527 °C","boiling":"","discovery":"1952, А. Гиорсо и др.","summary":"Последний элемент, который можно получить путём нейтронного облучения в ядерных реакторах; изучается в фундаментальной физике.","electronegativity":"1,3","oxidation":"+3","ionization":"6,50"},{"number":101,"symbol":"Md","name":"Менделевий","english":"Mendelevium","category":"actinide","period":7,"group":null,"block":"f","mass":"[258]","state":"Твёрдое","configuration":"[Rn] 5f¹³ 7s²","shells":[2,8,18,32,31,8,2],"density":"≈ 10,3 г/см³","melting":"827 °C","boiling":"","discovery":"1955, А. Гиорсо, Б. Харви, Г. Чоппин, С. Томпсон, Г. Сиборг","summary":"Первый элемент, синтезированный и идентифицированный по одному атому за раз; используется только в научных экспериментах.","electronegativity":"1,3","oxidation":"+3, +2","ionization":"6,58"},{"number":102,"symbol":"No","name":"Нобелий","english":"Nobelium","category":"actinide","period":7,"group":null,"block":"f","mass":"[259]","state":"Твёрдое","configuration":"[Rn] 5f¹⁴ 7s²","shells":[2,8,18,32,32,8,2],"density":"≈ 9,9 г/см³","melting":"827 °C","boiling":"","discovery":"1966, Г. Флёров и др. (ОИЯИ, Дубна)","summary":"Короткоживущий радиоактивный актиноид; изучается в радиохимии для проверки релятивистских эффектов электронных оболочек.","electronegativity":"1,3","oxidation":"+3, +2","ionization":"6,65"},{"number":103,"symbol":"Lr","name":"Лоуренсий","english":"Lawrencium","category":"actinide","period":7,"group":null,"block":"d","mass":"[262]","state":"Твёрдое","configuration":"[Rn] 5f¹⁴ 7s² 7p¹","shells":[2,8,18,32,32,8,3],"density":"≈ 14,4 г/см³","melting":"1627 °C","boiling":"","discovery":"1961–1971, А. Гиорсо и Г. Флёров","summary":"Последний элемент семейства актиноидов; применяется исключительно в научных исследованиях.","electronegativity":"1,3","oxidation":"+3","ionization":"4,96","reference":"https://doi.org/10.1038/nature14342"},{"number":104,"symbol":"Rf","name":"Резерфордий","english":"Rutherfordium","category":"transition","period":7,"group":4,"block":"d","mass":"[267]","state":"Твёрдое (предположительно)","configuration":"[Rn] 5f¹⁴ 6d² 7s²","shells":[2,8,18,32,32,10,2],"density":"≈ 17 г/см³","melting":"≈ 2100 °C","boiling":"≈ 5500 °C","discovery":"1964, Г. Флёров и др. (Дубна)","summary":"Первый трансактиноидный (сверхтяжёлый) элемент; время жизни измеряется минутами; используется только в науке.","electronegativity":"","oxidation":"+4","ionization":""},{"number":105,"symbol":"Db","name":"Дубний","english":"Dubnium","category":"transition","period":7,"group":5,"block":"d","mass":"[268]","state":"Твёрдое (предположительно)","configuration":"[Rn] 5f¹⁴ 6d³ 7s²","shells":[2,8,18,32,32,11,2],"density":"≈ 21,6 г/см³","melting":"","boiling":"","discovery":"1970, Г. Флёров (Дубна) и А. Гиорсо (Беркли)","summary":"Дубний назван в честь подмосковной Дубны. Его получают в крайне малых количествах и изучают в экспериментах по ядерной химии.","electronegativity":"","oxidation":"+5, +4, +3","ionization":""},{"number":106,"symbol":"Sg","name":"Сиборгий","english":"Seaborgium","category":"transition","period":7,"group":6,"block":"d","mass":"[269]","state":"Твёрдое (предположительно)","configuration":"[Rn] 5f¹⁴ 6d⁴ 7s²","shells":[2,8,18,32,32,12,2],"density":"≈ 23–24 г/см³","melting":"","boiling":"","discovery":"1974, А. Гиорсо и др.","summary":"Первый элемент, названный при жизни человека (в честь химика Гленна Сиборга); изучается в химии сверхтяжёлых элементов.","electronegativity":"","oxidation":"+6, +5, +4, +3, 0","ionization":""},{"number":107,"symbol":"Bh","name":"Борий","english":"Bohrium","category":"transition","period":7,"group":7,"block":"d","mass":"[270]","state":"Твёрдое (предположительно)","configuration":"[Rn] 5f¹⁴ 6d⁵ 7s²","shells":[2,8,18,32,32,13,2],"density":"≈ 26–27 г/см³","melting":"","boiling":"","discovery":"1981, П. Армбрустер, Г. Мюнценберг (GSI, Дармштадт)","summary":"Сверхтяжёлый синтетический металл; по химическим свойствам является тяжёлым аналогом рения.","electronegativity":"","oxidation":"+7, +5, +4, +3","ionization":""},{"number":108,"symbol":"Hs","name":"Хассий","english":"Hassium","category":"transition","period":7,"group":8,"block":"d","mass":"[269]","state":"Твёрдое (предположительно)","configuration":"[Rn] 5f¹⁴ 6d⁶ 7s²","shells":[2,8,18,32,32,14,2],"density":"≈ 27–29 г/см³","melting":"","boiling":"","discovery":"1984, П. Армбрустер, Г. Мюнценберг (GSI)","summary":"Хассий — синтетический элемент. Расчёты указывают на очень высокую плотность, провести прямое измерение пока не удалось.","electronegativity":"","oxidation":"+8, +6, +5, +4, +3, +2","ionization":""},{"number":109,"symbol":"Mt","name":"Мейтнерий","english":"Meitnerium","category":"transition","period":7,"group":9,"block":"d","mass":"[277]","state":"Твёрдое (предположительно)","configuration":"[Rn] 5f¹⁴ 6d⁷ 7s²","shells":[2,8,18,32,32,15,2],"density":"≈ 27–28 г/см³","melting":"","boiling":"","discovery":"1982, П. Армбрустер, Г. Мюнценберг (GSI)","summary":"Назван в честь физика Лизы Мейтнер; получено всего несколько атомов; используется для изучения структуры ядра.","electronegativity":"","oxidation":"+9, +8, +6, +4, +3, +1","ionization":""},{"number":110,"symbol":"Ds","name":"Дармштадтий","english":"Darmstadtium","category":"transition","period":7,"group":10,"block":"d","mass":"[281]","state":"Твёрдое (предположительно)","configuration":"[Rn] 5f¹⁴ 6d⁸ 7s²","shells":[2,8,18,32,32,16,2],"density":"≈ 26–27 г/см³","melting":"","boiling":"","discovery":"1994, С. Хофманн и др. (GSI, Дармштадт)","summary":"Дармштадтий назван в честь немецкого города Дармштадта. Элемент получают в ускорителях и изучают по продуктам радиоактивного распада.","electronegativity":"","oxidation":"+8, +6, +4, +2, 0","ionization":""},{"number":111,"symbol":"Rg","name":"Рентгений","english":"Roentgenium","category":"transition","period":7,"group":11,"block":"d","mass":"[282]","state":"Твёрдое (предположительно)","configuration":"[Rn] 5f¹⁴ 6d⁹ 7s²","shells":[2,8,18,32,32,17,2],"density":"≈ 22–24 г/см³","melting":"","boiling":"","discovery":"1994, С. Хофманн и др. (GSI)","summary":"Назван в честь Вильгельма Рентгена; тяжёлый аналог золота в периодической системе.","electronegativity":"","oxidation":"+5, +3, +1, −1","ionization":""},{"number":112,"symbol":"Cn","name":"Коперниций","english":"Copernicium","category":"transition","period":7,"group":12,"block":"d","mass":"[285]","state":"Жидкое или газообразное (предположительно)","configuration":"[Rn] 5f¹⁴ 6d¹⁰ 7s²","shells":[2,8,18,32,32,18,2],"density":"≈ 14,0 г/см³","melting":"≈ 10 °C","boiling":"≈ 67 °C","discovery":"1996, С. Хофманн и др. (GSI)","summary":"Назван в честь Николая Коперника; из-за релятивистских эффектов крайне летуч и, вероятно, является газом или легкокипящей жидкостью.","electronegativity":"","oxidation":"+2, +1, 0","ionization":""},{"number":113,"symbol":"Nh","name":"Нихоний","english":"Nihonium","category":"post","period":7,"group":13,"block":"p","mass":"[286]","state":"Твёрдое (предположительно)","configuration":"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p¹","shells":[2,8,18,32,32,18,3],"density":"≈ 16 г/см³","melting":"≈ 430 °C","boiling":"≈ 1130 °C","discovery":"2004, группа Косукэ Мориты (RIKEN, Япония).","summary":"Название происходит от «Нихон» — одного из японских названий Японии. Это первый элемент, открытие которого IUPAC признал за исследовательской группой из Японии.","electronegativity":"","oxidation":"","ionization":"","reference":"https://iupac.org/iupac-announces-the-names-of-the-elements-113-115-117-and-118/"},{"number":114,"symbol":"Fl","name":"Флеровий","english":"Flerovium","category":"post","period":7,"group":14,"block":"p","mass":"[290]","state":"Твёрдое или жидкое (предположительно)","configuration":"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p²","shells":[2,8,18,32,32,18,4],"density":"≈ 11,4 г/см³","melting":"≈ −73 °C","boiling":"≈ 107 °C","discovery":"1998, Ю. Оганесян и др. (ОИЯИ, Дубна)","summary":"Флеровий назван в честь Лаборатории ядерных реакций имени Г. Н. Флёрова в Дубне. Его летучесть и химическое поведение изучают в экспериментах с отдельными атомами.","electronegativity":"","oxidation":"+6, +4, +2, +1, 0","ionization":""},{"number":115,"symbol":"Mc","name":"Московий","english":"Moscovium","category":"post","period":7,"group":15,"block":"p","mass":"[290]","state":"Твёрдое (предположительно)","configuration":"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p³","shells":[2,8,18,32,32,18,5],"density":"≈ 13,5 г/см³","melting":"≈ 400 °C","boiling":"≈ 1100 °C","discovery":"2003, Ю. Оганесян и др. (ОИЯИ, Дубна)","summary":"Московий назван в честь Московской области, где находится Объединённый институт ядерных исследований. Элемент исследуют в рамках изучения сверхтяжёлых ядер.","electronegativity":"","oxidation":"+3, +1","ionization":"","reference":"https://iupac.org/iupac-announces-the-names-of-the-elements-113-115-117-and-118/"},{"number":116,"symbol":"Lv","name":"Ливерморий","english":"Livermorium","category":"post","period":7,"group":16,"block":"p","mass":"[293]","state":"Твёрдое (предположительно)","configuration":"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁴","shells":[2,8,18,32,32,18,6],"density":"≈ 12,9 г/см³","melting":"≈ 435 °C","boiling":"≈ 812 °C","discovery":"2000, Ю. Оганесян и др. (Дубна и Ливермор)","summary":"Назван в честь Ливерморской национальной лаборатории (США); существует миллисекунды.","electronegativity":"","oxidation":"+4, +2, −2","ionization":""},{"number":117,"symbol":"Ts","name":"Теннессин","english":"Tennessine","category":"halogen","period":7,"group":17,"block":"p","mass":"[294]","state":"Твёрдое (предположительно)","configuration":"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁵","shells":[2,8,18,32,32,18,7],"density":"≈ 7,1–7,3 г/см³","melting":"≈ 450 °C","boiling":"≈ 610 °C","discovery":"2010, Ю. Оганесян и др. (Дубна и Ок-Ридж)","summary":"Второй по тяжести открытый элемент; в отличие от лёгких галогенов, вероятно, проявляет металлические свойства.","electronegativity":"","oxidation":"+5, +3, +1, −1","ionization":""},{"number":118,"symbol":"Og","name":"Оганесон","english":"Oganesson","category":"noble","period":7,"group":18,"block":"p","mass":"[294]","state":"Экспериментально не установлено","configuration":"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁶","shells":[2,8,18,32,32,18,8],"density":"≈ 7,2 г/см³","melting":"≈ 52 °C","boiling":"≈ 177 °C","discovery":"2002, первые признаки в опытах ОИЯИ (Дубна) и Ливерморской национальной лаборатории. Подтверждающие результаты опубликованы в 2006 году.","summary":"Оганесон имеет наибольший атомный номер среди известных элементов. Назван в честь Юрия Оганесяна. Химические свойства и состояние прогнозируют теоретически.","electronegativity":"","oxidation":"+6, +4, +2, +1, 0, −1","ionization":"","reference":"https://doi.org/10.1103/PhysRevC.74.044602"}]</script>
+  <script>
+const elements = JSON.parse(document.querySelector("#element-data").textContent);
+const categories = {
+  alkali: "Щелочные металлы",
+  alkaline: "Щёлочноземельные металлы",
+  transition: "Переходные металлы",
+  post: "Постпереходные металлы",
+  lanthanide: "Лантаноиды",
+  metalloid: "Полуметаллы",
+  nonmetal: "Другие неметаллы",
+  halogen: "Галогены",
+  noble: "Благородные газы",
+  actinide: "Актиноиды",
+};
+const cardCategories = {
+  alkali: "Щелочной металл",
+  alkaline: "Щёлочноземельный металл",
+  transition: "Переходный металл",
+  post: "Постпереходный металл",
+  lanthanide: "Лантаноид",
+  metalloid: "Полуметалл",
+  nonmetal: "Неметалл",
+  halogen: "Галоген",
+  noble: "Группа благородных газов",
+  actinide: "Актиноид",
+};
+const grid = document.querySelector("#grid");
+const legend = document.querySelector("#categories");
+const search = document.querySelector("#search");
+const result = document.querySelector("#result");
+const reset = document.querySelector("#reset");
+const fullscreen = document.querySelector("#fullscreen");
+const elementDialog = document.querySelector("#element-dialog");
+const sourcesDialog = document.querySelector("#sources-dialog");
+const elementContent = document.querySelector("#element-content");
+const previous = document.querySelector("#prev");
+const next = document.querySelector("#next");
+const tiles = new Map();
+const positions = new Map();
+let category = "";
+let matchingElements = elements;
+let activeNumber = 1;
+let activeTile = 1;
+let returnFocus;
+
+function place(node, column, row) {
+  node.style.gridColumn = column;
+  node.style.gridRow = row;
+  grid.append(node);
+}
+
+function makeAxis(label, column, row) {
+  const axis = document.createElement("span");
+  axis.className = "axis";
+  axis.textContent = label;
+  axis.setAttribute("aria-hidden", "true");
+  place(axis, column, row);
+}
+
+function makeSeries(kind, first, last, period, row) {
+  const marker = document.createElement("button");
+  marker.type = "button";
+  marker.className = `series-mark ${kind}`;
+  marker.textContent = `${first}–${last}`;
+  marker.setAttribute("aria-label", `Перейти к ряду «${categories[kind]}»`);
+  marker.addEventListener("click", () => focusTile(first));
+  place(marker, 4, period + 1);
+  const label = document.createElement("span");
+  label.className = `series-label ${kind}`;
+  label.textContent = categories[kind];
+  const line = document.createElement("i");
+  label.append(line);
+  place(label, "1 / span 4", row);
+}
+
+function makeTile(element) {
+  const { number, category: kind, period, group } = element;
+  const tile = document.createElement("button");
+  tile.type = "button";
+  tile.className = `tile ${kind}`;
+  tile.dataset.number = number;
+  tile.classList.toggle("long-name", element.name.length > 10);
+  tile.tabIndex = number === activeTile ? 0 : -1;
+  tile.title = `${element.name} · ${number}`;
+  tile.setAttribute("aria-label", `${element.name}, ${element.symbol}, атомный номер ${number}`);
+  tile.setAttribute("aria-haspopup", "dialog");
+  tile.innerHTML = `<span class="z">${number}</span><strong class="symbol">${element.symbol}</strong><span class="caption"><span class="name">${element.name}</span><span class="mass">${element.mass}</span></span>`;
+
+  const isLanthanide = kind === "lanthanide";
+  const isActinide = kind === "actinide";
+  const row = isLanthanide ? 10 : isActinide ? 11 : period + 1;
+  const column = isLanthanide ? number - 52 : isActinide ? number - 84 : group + 1;
+  tiles.set(number, tile);
+  positions.set(`${row},${column}`, number);
+  place(tile, column, row);
+  tile.addEventListener("focus", () => setActiveTile(number));
+  tile.addEventListener("click", () => openElement(number, tile));
+}
+
+function setActiveTile(number) {
+  tiles.get(activeTile).tabIndex = -1;
+  activeTile = number;
+  tiles.get(activeTile).tabIndex = 0;
+}
+
+function focusTile(number) {
+  const tile = tiles.get(number);
+  setActiveTile(number);
+  tile.focus();
+  tile.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+for (let i = 1; i <= 18; i++) makeAxis(i, i + 1, 1);
+for (let i = 1; i <= 7; i++) makeAxis(i, 1, i + 1);
+makeSeries("lanthanide", 57, 71, 6, 10);
+makeSeries("actinide", 89, 103, 7, 11);
+elements.forEach(makeTile);
+for (const [key, title] of Object.entries(categories)) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = `legend-item ${key}`;
+  button.dataset.category = key;
+  button.setAttribute("aria-pressed", "false");
+  button.innerHTML = "<i aria-hidden='true'></i>";
+  button.append(title);
+  button.addEventListener("click", () => {
+    category = category === key ? "" : key;
+    applyFilters();
+  });
+  legend.append(button);
+}
+
+function normalize(text) {
+  return text.toLowerCase().trim().replaceAll("ё", "е").replace(/^№\s*/, "").replace(/^йод$/, "иод");
+}
+
+function applyFilters() {
+  const term = normalize(search.value);
+  const filtering = Boolean(term || category);
+  const isNumber = /^\d+$/.test(term);
+  const exactSymbol = elements.find((element) => element.symbol.toLowerCase() === term);
+  matchingElements = elements.filter((element) => {
+    const textMatches = isNumber
+      ? element.number === Number(term)
+      : exactSymbol
+        ? element === exactSymbol
+        : [element.name, element.symbol, element.english].some((text) => normalize(text).includes(term));
+    const matches = textMatches && (!category || element.category === category);
+    const tile = tiles.get(element.number);
+    tile.classList.toggle("dimmed", !matches);
+    tile.classList.toggle("matched", filtering && matches);
+    return matches;
+  });
+  for (const button of legend.children) {
+    button.setAttribute("aria-pressed", String(button.dataset.category === category));
+  }
+  const count = matchingElements.length;
+  result.textContent = filtering ? (count ? `Найдено: ${count} из 118` : "Элементы не найдены") : "Все 118 элементов";
+  reset.hidden = !filtering;
+  const first = matchingElements.find((element) => element.number === activeTile) ?? matchingElements[0];
+  if (first) setActiveTile(first.number);
+}
+
+const arrowDirections = {
+  ArrowLeft: [0, -1],
+  ArrowRight: [0, 1],
+  ArrowUp: [-1, 0],
+  ArrowDown: [1, 0],
+};
+grid.addEventListener("keydown", (event) => {
+  const direction = arrowDirections[event.key];
+  const tile = event.target.closest(".tile");
+  if (!direction || !tile) return;
+  event.preventDefault();
+  const [rowStep, columnStep] = direction;
+  let row = Number(tile.style.gridRow);
+  let column = Number(tile.style.gridColumn);
+  while (true) {
+    row += rowStep;
+    column += columnStep;
+    if (row < 2 || row > 11 || column < 2 || column > 19) return;
+    const target = positions.get(`${row},${column}`);
+    if (target) {
+      focusTile(target);
+      return;
+    }
+  }
+});
+
+search.addEventListener("input", applyFilters);
+search.addEventListener("search", applyFilters);
+document.querySelector("#search-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!matchingElements.length) return;
+  const query = normalize(search.value);
+  const match = matchingElements.find((element) => [element.name, element.symbol, element.english].some((text) => normalize(text) === query)) ?? matchingElements[0];
+  openElement(match.number, search);
+});
+reset.addEventListener("click", () => {
+  search.value = "";
+  category = "";
+  applyFilters();
+  search.focus();
+});
+document.addEventListener("keydown", (event) => {
+  const editing = event.target instanceof HTMLElement && event.target.matches("input, textarea, [contenteditable]");
+  if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !editing && !document.querySelector("dialog[open]")) {
+    event.preventDefault();
+    search.focus();
+  }
+});
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[character]);
+}
+
+function property(label, value, note = "") {
+  return `<div class="property"><dt>${label}</dt><dd>${escapeHtml(value || "Нет данных")}${note ? `<small>${escapeHtml(note)}</small>` : ""}</dd></div>`;
+}
+
+function drawAtom(canvas, shells, color) {
+  const context = canvas.getContext("2d");
+  if (!context) return;
+  const center = canvas.width / 2;
+  const scale = canvas.width / 100;
+  context.fillStyle = color;
+  context.beginPath();
+  context.arc(center, center, 3.8 * scale, 0, 2 * Math.PI);
+  context.fill();
+
+  shells.forEach((electrons, index) => {
+    const radius = (11 + index * 35 / Math.max(1, shells.length - 1)) * scale;
+    context.beginPath();
+    context.arc(center, center, radius, 0, 2 * Math.PI);
+    context.strokeStyle = "#a8b5d076";
+    context.stroke();
+    for (let i = 0; i < electrons; i++) {
+      const angle = 2 * Math.PI * i / electrons - Math.PI / 2 + index * .22;
+      context.beginPath();
+      context.arc(center + Math.cos(angle) * radius, center + Math.sin(angle) * radius, Math.min(2.6, radius * .19 / scale) * scale, 0, 2 * Math.PI);
+      context.fill();
+    }
+  });
+}
+
+function openElement(number, trigger) {
+  const element = elements[number - 1];
+  activeNumber = number;
+  const { name, symbol, period, group, block, mass, category: kind, shells } = element;
+  const groupText = group ? `группа ${group}` : `${kind === "lanthanide" ? "ряд лантаноидов" : "ряд актиноидов"}`;
+  const massLabel = mass.startsWith("[") ? "Массовое число изотопа" : "Стандартная атомная масса";
+  elementContent.innerHTML = `
+    <div class="dialog-body">
+      <div class="element-hero ${kind}">
+        <div class="element-identity">
+          <div class="element-emblem" role="img" aria-label="Символ ${symbol}, атомный номер ${number}"><small>${number}</small><strong>${symbol}</strong></div>
+          <div>
+            <p class="element-kind">${cardCategories[kind]}</p>
+            <h2 id="element-title">${escapeHtml(name)}</h2>
+            <p class="position">Период ${period} · ${groupText} · ${block}-блок</p>
+          </div>
+        </div>
+        <figure class="atom">
+          <canvas width="180" height="180" role="img" aria-label="Электроны по оболочкам: ${shells.join(", ")}"></canvas>
+          <figcaption><strong>${shells.join(" · ")}</strong>электроны по слоям</figcaption>
+        </figure>
+      </div>
+      <dl class="property-grid">
+        ${property(massLabel, mass)}
+        ${property("Состояние при комнатной температуре", element.state)}
+        ${property("Плотность", element.density)}
+        ${property("Электронная конфигурация", element.configuration, number >= 104 ? "Расчётная" : "")}
+        ${property("Электроотрицательность", element.electronegativity, element.electronegativity ? "Шкала Полинга" : "")}
+        ${property("Степени окисления", element.oxidation, element.oxidation && number >= 104 ? "Включая расчётные" : "")}
+        ${property(element.meltingLabel || "Температура плавления", element.melting)}
+        ${property(element.boilingLabel || "Температура кипения", element.boiling)}
+        ${property("Первая энергия ионизации", element.ionization && `${element.ionization} эВ`)}
+      </dl>
+      <section class="element-text">
+        <h3>Открытие</h3><p>${escapeHtml(element.discovery)}</p>
+      </section>
+      <section class="element-text">
+        <h3>Особенности и применение</h3><p>${escapeHtml(element.summary)}</p>
+      </section>
+      <div class="card-links" aria-label="Справочные материалы">
+        <a href="https://pubchem.ncbi.nlm.nih.gov/element/${number}" target="_blank" rel="noopener">${escapeHtml(name)} в PubChem</a>
+        <a href="${mass.startsWith("[") ? "https://iupac.org/what-we-do/periodic-table-of-elements/" : "https://ciaaw.org/abridged-atomic-weights.htm"}" target="_blank" rel="noopener">Источник значения массы</a>
+        ${element.reference ? `<a href="${escapeHtml(element.reference)}" target="_blank" rel="noopener">Дополнительный источник</a>` : ""}
+      </div>
+    </div>`;
+
+  const canvas = elementContent.querySelector("canvas");
+  drawAtom(canvas, shells, getComputedStyle(canvas).color);
+  previous.disabled = number === 1;
+  next.disabled = number === elements.length;
+  previous.textContent = previous.disabled ? "Предыдущий" : `Предыдущий · ${elements[number - 2].symbol}`;
+  next.textContent = next.disabled ? "Следующий" : `Следующий · ${elements[number].symbol}`;
+  if (!elementDialog.open) {
+    returnFocus = trigger;
+    elementDialog.showModal();
+  }
+  elementDialog.scrollTop = 0;
+  if ((document.activeElement === previous && previous.disabled) || (document.activeElement === next && next.disabled)) {
+    elementDialog.querySelector("[data-close]").focus();
+  }
+}
+
+previous.addEventListener("click", () => openElement(activeNumber - 1));
+next.addEventListener("click", () => openElement(activeNumber + 1));
+elementDialog.addEventListener("close", () => returnFocus?.focus());
+for (const button of document.querySelectorAll("[data-open-sources]")) {
+  button.addEventListener("click", () => sourcesDialog.showModal());
+}
+for (const dialog of [elementDialog, sourcesDialog]) {
+  dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => {
+    if (event.target !== dialog) return;
+    const bounds = dialog.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+  });
+}
+
+if (!document.fullscreenEnabled) fullscreen.hidden = true;
+fullscreen.addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    result.textContent = "Полноэкранный режим можно включить в меню браузера.";
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  fullscreen.querySelector("span").textContent = document.fullscreenElement ? "Выйти из режима" : "На весь экран";
+});
+</script>
+</body>
+</html>
